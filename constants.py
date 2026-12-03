@@ -93,17 +93,23 @@ ESM_COMMIT_HASH = "917af90b624535eed1e072d343c717e3ec11fef4"
 ESMC_SPEC = f"esm @ git+https://github.com/Biohub/esm.git@{ESM_COMMIT_HASH}"
 ESMC_300M_WEIGHTS_REPO = "biohub/esmc-300m-2024-12"
 ESMC_600M_WEIGHTS_REPO = "biohub/esmc-600m-2024-12"
+ESMC_600M_WEIGHTS_REVISION = "e4d83bc7e10fd55c92e598e545f4a76bf04a6e5c"
 ESMC_6B_WEIGHTS_REPO = "biohub/esmc-6b-2024-12"
 ESMFOLD2_WEIGHTS_REPO = "biohub/ESMFold2"
+ESMFOLD2_WEIGHTS_REVISION = "8fc3ff471022fdce52c77030685eb775de0c00a3"
 ESMFOLD2_LM_REPO = "biohub/ESMC-6B"
+ESMFOLD2_LM_REVISION = "45b0fa5d7fb06faefbd5e3b89bdcef35d564e79a"
 ESM3_SPEC = ESMC_SPEC
 ESM3_WEIGHTS_REPO = "biohub/esm3-sm-open-v1"
+ESM3_WEIGHTS_REVISION = "47f0545b2b6daf26a93439a3cd610f4f7f3d5478"
 ESM3_MODEL_NAME = "esm3-sm-open-v1"
 
 # BoltzGen
 BOLTZGEN_SPEC = "boltzgen==0.3.2"
 BOLTZGEN_MODEL_REPO = "boltzgen/boltzgen-1"
+BOLTZGEN_MODEL_REVISION = "c1be29e1f82ffcc72264f64b993c43fb4e0d17f0"
 BOLTZGEN_DATA_REPO = "boltzgen/inference-data"
+BOLTZGEN_DATA_REVISION = "c3d36fd276e9caf098c75d4113c6d5eb320b1a4c"
 
 # LigandMPNN
 LIGANDMPNN_REPO = "https://github.com/dauparas/LigandMPNN.git"
@@ -164,11 +170,18 @@ VESM_TORCH_SPEC = "torch==2.3.0"
 VESM_TRANSFORMERS_SPEC = "transformers==4.41.1"
 VESM_NUMPY_SPEC = "numpy<2"
 VESM_WEIGHTS_REPO = "ntranoslab/vesm"
+VESM_WEIGHTS_REVISION = "946749efe0c5bda4693884092df3a73c542752f3"
 VESM_MODELS = {
     "VESM_35M": "facebook/esm2_t12_35M_UR50D",
     "VESM_150M": "facebook/esm2_t30_150M_UR50D",
     "VESM_650M": "facebook/esm2_t33_650M_UR50D",
     "VESM_3B": "facebook/esm2_t36_3B_UR50D",
+}
+VESM_BASE_REVISIONS = {
+    "facebook/esm2_t12_35M_UR50D": "6fbf070e65b0b7291e7bbcd451118c216cff79d8",
+    "facebook/esm2_t30_150M_UR50D": "a695f6045e2e32885fa60af20c13cb35398ce30c",
+    "facebook/esm2_t33_650M_UR50D": "08e4846e537177426273712802403f7ba8261b6c",
+    "facebook/esm2_t36_3B_UR50D": "476b639933c8baad5ad09a60ac1a87f987b656fc",
 }
 VESM_MODEL_WINDOW = 1022
 
@@ -284,6 +297,7 @@ BINDCRAFT2_COMPILE_CACHE_ENV = "JAX_COMPILATION_CACHE_DIR"
 # BioEmu2
 BIOEMU2_SPEC = "bioemu2[cuda]==0.1.0rc0"
 BIOEMU2_WEIGHTS_REPO = "microsoft/bioemu2"
+BIOEMU2_WEIGHTS_REVISION = "dd4b0c1b69984b68edcb6200a544213be4d75242"
 BIOEMU2_CHECKPOINT = "bioemu2-preview"
 BIOEMU2_CHECKPOINT_FILES = ("checkpoint.ckpt", "config.yaml")
 

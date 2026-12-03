@@ -14,18 +14,25 @@ from constants import (
     BIOEMU2_CHECKPOINT,
     BIOEMU2_CHECKPOINT_FILES,
     BIOEMU2_WEIGHTS_REPO,
+    BIOEMU2_WEIGHTS_REVISION,
     BOLTZ2_WEIGHTS_REPO,
     BOLTZ2_WEIGHTS_REVISION,
     BOLTZGEN_DATA_REPO,
+    BOLTZGEN_DATA_REVISION,
     BOLTZGEN_MODEL_REPO,
+    BOLTZGEN_MODEL_REVISION,
     CHAI_ASSETS_URL,
     CHAI_CACHE_FILES,
     CHAI_ESM_CACHE_PATH,
     CHAI_ESM_URL_PATH,
     ESM3_WEIGHTS_REPO,
+    ESM3_WEIGHTS_REVISION,
     ESMC_600M_WEIGHTS_REPO,
+    ESMC_600M_WEIGHTS_REVISION,
     ESMFOLD2_LM_REPO,
+    ESMFOLD2_LM_REVISION,
     ESMFOLD2_WEIGHTS_REPO,
+    ESMFOLD2_WEIGHTS_REVISION,
     IMMUNEBUILDER_WEIGHTS,
     IMMUNEBUILDER_WEIGHTS_URL,
     INTELLIFOLD_CCD_FILE,
@@ -47,8 +54,10 @@ from constants import (
     PROTENIX_DOWNLOAD_URL,
     PROTENIX_MODELS,
     SOLUBLEMPNN_CHECKPOINTS,
+    VESM_BASE_REVISIONS,
     VESM_MODELS,
     VESM_WEIGHTS_REPO,
+    VESM_WEIGHTS_REVISION,
     VOLUME_BIOEMU2_CACHE,
     VOLUME_BOLTZ2_CACHE,
     VOLUME_BOLTZGEN_CACHE,
@@ -109,7 +118,7 @@ def download_esmc_weights():
         logger.info("ESMC weights already on the volume. Skipping download.")
         return
     logger.info(f"Downloading ESMC weights: {ESMC_600M_WEIGHTS_REPO}")
-    snapshot_download(repo_id=ESMC_600M_WEIGHTS_REPO, cache_dir=VOLUME_ESMC_CACHE)
+    snapshot_download(repo_id=ESMC_600M_WEIGHTS_REPO, revision=ESMC_600M_WEIGHTS_REVISION, cache_dir=VOLUME_ESMC_CACHE)
     volume.commit()
     logger.info(f"ESMC weights ready on Modal at {VOLUME_ESMC_CACHE}")
 
@@ -124,9 +133,12 @@ def download_esmfold2_weights():
     if cache_path.exists() and any(cache_path.iterdir()):
         logger.info("ESMFold2 weights already on the volume. Skipping download.")
         return
-    for repo in (ESMFOLD2_WEIGHTS_REPO, ESMFOLD2_LM_REPO):
+    for repo, revision in (
+        (ESMFOLD2_WEIGHTS_REPO, ESMFOLD2_WEIGHTS_REVISION),
+        (ESMFOLD2_LM_REPO, ESMFOLD2_LM_REVISION),
+    ):
         logger.info(f"Downloading ESMFold2 weights: {repo}")
-        snapshot_download(repo_id=repo, cache_dir=VOLUME_ESMFOLD2_CACHE)
+        snapshot_download(repo_id=repo, revision=revision, cache_dir=VOLUME_ESMFOLD2_CACHE)
     volume.commit()
     logger.info(f"ESMFold2 weights ready on Modal at {VOLUME_ESMFOLD2_CACHE}")
 
@@ -146,7 +158,7 @@ def download_esm3_weights():
         logger.info("ESM3 weights already on the volume. Skipping download.")
         return
     logger.info(f"Downloading ESM3 weights: {ESM3_WEIGHTS_REPO}")
-    snapshot_download(repo_id=ESM3_WEIGHTS_REPO, cache_dir=VOLUME_ESM3_CACHE)
+    snapshot_download(repo_id=ESM3_WEIGHTS_REPO, revision=ESM3_WEIGHTS_REVISION, cache_dir=VOLUME_ESM3_CACHE)
     volume.commit()
     logger.info(f"ESM3 weights ready on Modal at {VOLUME_ESM3_CACHE}")
 
@@ -198,8 +210,13 @@ def download_boltzgen_weights():
     if cache_path.exists() and any(cache_path.iterdir()):
         logger.info("BoltzGen weights already on the volume. Skipping download.")
         return
-    snapshot_download(repo_id=BOLTZGEN_MODEL_REPO, cache_dir=VOLUME_BOLTZGEN_CACHE)
-    snapshot_download(repo_id=BOLTZGEN_DATA_REPO, repo_type="dataset", cache_dir=VOLUME_BOLTZGEN_CACHE)
+    snapshot_download(repo_id=BOLTZGEN_MODEL_REPO, revision=BOLTZGEN_MODEL_REVISION, cache_dir=VOLUME_BOLTZGEN_CACHE)
+    snapshot_download(
+        repo_id=BOLTZGEN_DATA_REPO,
+        revision=BOLTZGEN_DATA_REVISION,
+        repo_type="dataset",
+        cache_dir=VOLUME_BOLTZGEN_CACHE,
+    )
     volume.commit()
     logger.info(f"BoltzGen weights ready on Modal at {VOLUME_BOLTZGEN_CACHE}")
 
@@ -332,10 +349,15 @@ def download_vesm_weights():
         return
     for base_repo in dict.fromkeys(VESM_MODELS.values()):
         logger.info(f"Downloading VESM weights: {base_repo}")
-        snapshot_download(repo_id=base_repo, cache_dir=VOLUME_VESM_CACHE)
+        snapshot_download(repo_id=base_repo, revision=VESM_BASE_REVISIONS[base_repo], cache_dir=VOLUME_VESM_CACHE)
     for model_name in VESM_MODELS:
         logger.info(f"Downloading VESM weights: {model_name}.pth")
-        hf_hub_download(repo_id=VESM_WEIGHTS_REPO, filename=f"{model_name}.pth", cache_dir=VOLUME_VESM_CACHE)
+        hf_hub_download(
+            repo_id=VESM_WEIGHTS_REPO,
+            revision=VESM_WEIGHTS_REVISION,
+            filename=f"{model_name}.pth",
+            cache_dir=VOLUME_VESM_CACHE,
+        )
     volume.commit()
     logger.info(f"VESM weights ready on Modal at {VOLUME_VESM_CACHE}")
 
@@ -425,6 +447,7 @@ def download_bioemu2_weights():
         logger.info(f"Downloading BioEmu2 weights: {BIOEMU2_CHECKPOINT}/{filename}")
         hf_hub_download(
             repo_id=BIOEMU2_WEIGHTS_REPO,
+            revision=BIOEMU2_WEIGHTS_REVISION,
             filename=f"checkpoints/{BIOEMU2_CHECKPOINT}/{filename}",
             cache_dir=VOLUME_BIOEMU2_CACHE,
         )
