@@ -93,10 +93,6 @@ def download_boltz2_weights():
     from huggingface_hub import snapshot_download  # pyright: ignore[reportMissingImports]
 
     volume.reload()
-    cache_path = Path(VOLUME_BOLTZ2_CACHE)
-    if cache_path.exists() and any(cache_path.iterdir()):
-        logger.info("Boltz-2 weights already on the volume. Skipping download.")
-        return
     logger.info(f"Downloading Boltz-2 weights: {BOLTZ2_WEIGHTS_REPO}@{BOLTZ2_WEIGHTS_REVISION}")
     snapshot_download(
         repo_id=BOLTZ2_WEIGHTS_REPO,
@@ -113,10 +109,6 @@ def download_esmc_weights():
     from huggingface_hub import snapshot_download  # pyright: ignore[reportMissingImports]
 
     volume.reload()
-    cache_path = Path(VOLUME_ESMC_CACHE)
-    if cache_path.exists() and any(cache_path.iterdir()):
-        logger.info("ESMC weights already on the volume. Skipping download.")
-        return
     logger.info(f"Downloading ESMC weights: {ESMC_600M_WEIGHTS_REPO}")
     snapshot_download(repo_id=ESMC_600M_WEIGHTS_REPO, revision=ESMC_600M_WEIGHTS_REVISION, cache_dir=VOLUME_ESMC_CACHE)
     volume.commit()
@@ -129,10 +121,6 @@ def download_esmfold2_weights():
     from huggingface_hub import snapshot_download  # pyright: ignore[reportMissingImports]
 
     volume.reload()
-    cache_path = Path(VOLUME_ESMFOLD2_CACHE)
-    if cache_path.exists() and any(cache_path.iterdir()):
-        logger.info("ESMFold2 weights already on the volume. Skipping download.")
-        return
     for repo, revision in (
         (ESMFOLD2_WEIGHTS_REPO, ESMFOLD2_WEIGHTS_REVISION),
         (ESMFOLD2_LM_REPO, ESMFOLD2_LM_REVISION),
@@ -145,18 +133,10 @@ def download_esmfold2_weights():
 
 @app.function(image=download_image, volumes={VOLUME_ROOT: volume}, timeout=MINUTES_30)
 def download_esm3_weights():
-    """Pre-stage ESM3-open weights.
-
-    The single repo holds the main model plus the structure and function submodels
-    ESM3 loads, so one snapshot covers everything the service resolves at load time.
-    """
+    """Pre-stage ESM3-open weights."""
     from huggingface_hub import snapshot_download  # pyright: ignore[reportMissingImports]
 
     volume.reload()
-    cache_path = Path(VOLUME_ESM3_CACHE)
-    if cache_path.exists() and any(cache_path.iterdir()):
-        logger.info("ESM3 weights already on the volume. Skipping download.")
-        return
     logger.info(f"Downloading ESM3 weights: {ESM3_WEIGHTS_REPO}")
     snapshot_download(repo_id=ESM3_WEIGHTS_REPO, revision=ESM3_WEIGHTS_REVISION, cache_dir=VOLUME_ESM3_CACHE)
     volume.commit()
@@ -165,12 +145,7 @@ def download_esm3_weights():
 
 @app.function(image=download_image, volumes={VOLUME_ROOT: volume}, timeout=MINUTES_60)
 def download_chai_weights():
-    """Pre-stage Chai-1 model components, conformers, and the ESM2 embedding weights.
-
-    Chai fetches these lazily from its CDN at inference time into CHAI_DOWNLOADS_DIR.
-    Staging them to the volume at the exact paths Chai expects lets the service run
-    without any download.
-    """
+    """Pre-stage Chai-1 model components, conformers, and the ESM2 embedding weights."""
     import shutil
     import urllib.request
 
@@ -206,10 +181,6 @@ def download_boltzgen_weights():
     from huggingface_hub import snapshot_download  # pyright: ignore[reportMissingImports]
 
     volume.reload()
-    cache_path = Path(VOLUME_BOLTZGEN_CACHE)
-    if cache_path.exists() and any(cache_path.iterdir()):
-        logger.info("BoltzGen weights already on the volume. Skipping download.")
-        return
     snapshot_download(repo_id=BOLTZGEN_MODEL_REPO, revision=BOLTZGEN_MODEL_REVISION, cache_dir=VOLUME_BOLTZGEN_CACHE)
     snapshot_download(
         repo_id=BOLTZGEN_DATA_REPO,
@@ -223,11 +194,7 @@ def download_boltzgen_weights():
 
 @app.function(image=download_image, volumes={VOLUME_ROOT: volume}, timeout=MINUTES_20)
 def download_proteinmpnn_weights():
-    """Pre-stage ProteinMPNN checkpoints and the shared side-chain packer from the IPD server.
-
-    The packer checkpoint is checked per file, so it is added to a volume that was
-    already staged with the design checkpoints before packing support existed.
-    """
+    """Pre-stage ProteinMPNN checkpoints and the shared side-chain packer from the IPD server."""
     import urllib.request
 
     volume.reload()
@@ -343,10 +310,6 @@ def download_vesm_weights():
     from huggingface_hub import hf_hub_download, snapshot_download  # pyright: ignore[reportMissingImports]
 
     volume.reload()
-    cache_path = Path(VOLUME_VESM_CACHE)
-    if cache_path.exists() and any(cache_path.iterdir()):
-        logger.info("VESM weights already on the volume. Skipping download.")
-        return
     for base_repo in dict.fromkeys(VESM_MODELS.values()):
         logger.info(f"Downloading VESM weights: {base_repo}")
         snapshot_download(repo_id=base_repo, revision=VESM_BASE_REVISIONS[base_repo], cache_dir=VOLUME_VESM_CACHE)
@@ -430,19 +393,10 @@ def download_immunebuilder_weights():
 
 @app.function(image=download_image, volumes={VOLUME_ROOT: volume}, timeout=MINUTES_30)
 def download_bioemu2_weights():
-    """Pre-stage the BioEmu2 checkpoint and its config.
-
-    bioemu2 looks for the named checkpoint in its Hugging Face cache before
-    contacting the Hub, so staging these two files into that cache lets the
-    service run without any download.
-    """
+    """Pre-stage the BioEmu2 checkpoint and its config."""
     from huggingface_hub import hf_hub_download  # pyright: ignore[reportMissingImports]
 
     volume.reload()
-    cache_path = Path(VOLUME_BIOEMU2_CACHE)
-    if cache_path.exists() and any(cache_path.iterdir()):
-        logger.info("BioEmu2 weights already on the volume. Skipping download.")
-        return
     for filename in BIOEMU2_CHECKPOINT_FILES:
         logger.info(f"Downloading BioEmu2 weights: {BIOEMU2_CHECKPOINT}/{filename}")
         hf_hub_download(
