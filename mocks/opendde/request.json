@@ -1,0 +1,30 @@
+{
+  "service": "opendde",
+  "name": "opendde-mock",
+  "params": {
+    "sequences": [
+      {
+        "protein": {
+          "id": "A",
+          "sequence": "MGSSHHHHHHSSGLVPRGSHMSGKIQHKAVVPAPSRIPLTLSEIEDLRRKGFNQTEIAELYGVTRQAVSWHKKTYGGRLTTRQIVQQNWPWDTRKPHDKSKAFQRLRDHGEYMRVGSFRTMSEDKKKRLLSWWKMLRDNDLVLEFDPSIEPYEGMAGGGFRYVPRDISDDDLLIRVNEHTQLTAEGELLWSWPDDIEELLSEP"
+        }
+      },
+      {
+        "dna": {
+          "id": "B",
+          "sequence": "TTTCGGTGGCTGTCAAGCGGG"
+        }
+      },
+      {
+        "dna": {
+          "id": "D",
+          "sequence": "CCCGCTTGACAGCCACCGAAA"
+        }
+      }
+    ],
+    "model": "opendde_v2",
+    "use_msa": true,
+    "seeds": [101],
+    "num_samples": 1
+  }
+}

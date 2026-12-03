@@ -1,0 +1,36 @@
+[
+    {
+        "name": "prediction",
+        "sequences": [
+            {
+                "proteinChain": {
+                    "count": 1,
+                    "id": [
+                        "A"
+                    ],
+                    "sequence": "MGSSHHHHHHSSGLVPRGSHMSGKIQHKAVVPAPSRIPLTLSEIEDLRRKGFNQTEIAELYGVTRQAVSWHKKTYGGRLTTRQIVQQNWPWDTRKPHDKSKAFQRLRDHGEYMRVGSFRTMSEDKKKRLLSWWKMLRDNDLVLEFDPSIEPYEGMAGGGFRYVPRDISDDDLLIRVNEHTQLTAEGELLWSWPDDIEELLSEP",
+                    "pairedMsaPath": "/tmp/tmpy2jdhvv3/output/prediction/msa/0/pairing.a3m",
+                    "unpairedMsaPath": "/tmp/tmpy2jdhvv3/output/prediction/msa/0/non_pairing.a3m"
+                }
+            },
+            {
+                "dnaSequence": {
+                    "count": 1,
+                    "id": [
+                        "B"
+                    ],
+                    "sequence": "TTTCGGTGGCTGTCAAGCGGG"
+                }
+            },
+            {
+                "dnaSequence": {
+                    "count": 1,
+                    "id": [
+                        "D"
+                    ],
+                    "sequence": "CCCGCTTGACAGCCACCGAAA"
+                }
+            }
+        ]
+    }
+]

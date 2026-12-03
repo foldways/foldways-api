@@ -68,8 +68,8 @@ Each service publishes its parameter schema at `GET /services/{name}`, and the
 whole API is documented at
 [foldways.github.io/foldways-api](https://foldways.github.io/foldways-api/).
 
-Boltz-2, Chai, and BioEmu2 use multiple sequence alignments (MSAs). Foldways API
-builds them with the
+Boltz-2, Chai, BioEmu2, and OpenDDE use multiple sequence alignments (MSAs).
+Foldways API builds them with the
 [ColabFold MSA server](https://github.com/sokrypton/ColabFold), so each protein
 sequence you submit is sent to that third-party service. This is done to avoid
 storing large MSA files in the Modal volume.
@@ -88,6 +88,7 @@ Pass the name as `service` in a job or batch request, or as the path in
 | ESMFold2      | `esmfold2`      | [Biohub/esm](https://github.com/Biohub/esm)                               | Structure prediction |
 | ImmuneBuilder | `immunebuilder` | [oxpig/ImmuneBuilder](https://github.com/oxpig/ImmuneBuilder)             | Structure prediction |
 | IntelliFold   | `intellifold`   | [IntelliGen-AI/IntelliFold](https://github.com/IntelliGen-AI/IntelliFold) | Structure prediction |
+| OpenDDE       | `opendde`       | [aurekaresearch/OpenDDE](https://github.com/aurekaresearch/OpenDDE)       | Structure prediction |
 | Protenix      | `protenix`      | [bytedance/Protenix](https://github.com/bytedance/Protenix)               | Structure prediction |
 | BioEmu2       | `bioemu2`       | [microsoft/bioemu2](https://github.com/microsoft/bioemu2)                 | Ensemble sampling    |
 | BindCraft     | `bindcraft`     | [martinpacesa/BindCraft](https://github.com/martinpacesa/BindCraft)       | De novo design       |
@@ -105,7 +106,6 @@ Pass the name as `service` in a job or batch request, or as the path in
 
 | Service         | Codebase                                                                                      | Type                 |
 | --------------- | --------------------------------------------------------------------------------------------- | -------------------- |
-| OpenDDE         | [aurekaresearch/OpenDDE](https://github.com/aurekaresearch/OpenDDE)                           | Structure prediction |
 | Aggrescan3D     | [lcbio/aggrescan3d](https://bitbucket.org/lcbio/aggrescan3d/src/master/)                      | Scoring              |
 | DeepImmuno      | [frankligy/DeepImmuno](https://github.com/frankligy/DeepImmuno)                               | Scoring              |
 | DeepViscosity   | [Lailabcode/DeepViscosity](https://github.com/Lailabcode/DeepViscosity)                       | Scoring              |

@@ -1,0 +1,34 @@
+[
+    {
+        "name": "prediction",
+        "sequences": [
+            {
+                "proteinChain": {
+                    "count": 1,
+                    "id": [
+                        "A"
+                    ],
+                    "sequence": "MGSSHHHHHHSSGLVPRGSHMSGKIQHKAVVPAPSRIPLTLSEIEDLRRKGFNQTEIAELYGVTRQAVSWHKKTYGGRLTTRQIVQQNWPWDTRKPHDKSKAFQRLRDHGEYMRVGSFRTMSEDKKKRLLSWWKMLRDNDLVLEFDPSIEPYEGMAGGGFRYVPRDISDDDLLIRVNEHTQLTAEGELLWSWPDDIEELLSEP"
+                }
+            },
+            {
+                "dnaSequence": {
+                    "count": 1,
+                    "id": [
+                        "B"
+                    ],
+                    "sequence": "TTTCGGTGGCTGTCAAGCGGG"
+                }
+            },
+            {
+                "dnaSequence": {
+                    "count": 1,
+                    "id": [
+                        "D"
+                    ],
+                    "sequence": "CCCGCTTGACAGCCACCGAAA"
+                }
+            }
+        ]
+    }
+]

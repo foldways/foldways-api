@@ -33,6 +33,7 @@ VOLUME_INTELLIFOLD_CACHE = f"{VOLUME_ROOT}/intellifold_cache"
 VOLUME_IMMUNEBUILDER_CACHE = f"{VOLUME_ROOT}/immunebuilder_cache"
 VOLUME_PROTENIX_CACHE = f"{VOLUME_ROOT}/protenix_cache"
 VOLUME_BIOEMU2_CACHE = f"{VOLUME_ROOT}/bioemu2_cache"
+VOLUME_OPENDDE_CACHE = f"{VOLUME_ROOT}/opendde_cache"
 
 # Modal job config
 JOB_COMPLETE_MARKER = "job.log"
@@ -225,6 +226,34 @@ PROTENIX_CACHE_FILES = (
     "clusters-by-entity-40.txt",
     "obsolete_release_date.csv",
 )
+
+# OpenDDE
+OPENDDE_SPEC = "opendde[gpu]==2.0.0"
+OPENDDE_CUDA_IMAGE = "nvidia/cuda:13.0.1-base-ubuntu24.04"
+OPENDDE_ROOT_ENV = "OPENDDE_ROOT_DIR"
+OPENDDE_MSA_SERVER_ENV = "MMSEQS_SERVICE_HOST_URL"
+OPENDDE_COLABFOLD_MSA_URL = "https://api.colabfold.com"
+OPENDDE_HF_REVISION = "e37b53cd1a703bb96a51daa48981126721768369"
+OPENDDE_DOWNLOAD_URL = f"https://huggingface.co/aurekaresearch/OpenDDE/resolve/{OPENDDE_HF_REVISION}"
+OPENDDE_CHECKPOINTS = {
+    "checkpoints/v2/opendde_v2.pt": "opendde_v2.pt",
+    "checkpoints/v2/opendde_v2_co.pt": "opendde_v2_co.pt",
+    "checkpoints/v1/opendde.pt": "opendde.pt",
+}
+OPENDDE_ABAG_CHECKPOINT = "checkpoints/v1/opendde_abag.pt"
+OPENDDE_CACHE_FILES = (
+    "components.cif",
+    "components.cif.rdkit_mol.pkl",
+)
+OPENDDE_TEMPLATE_CACHE_FILES = (
+    "release_date_cache.json",
+    "obsolete_to_successor.json",
+)
+OPENDDE_DESIGN_CHECKPOINT = "opendde_v2_co.pt"
+OPENDDE_DEFAULT_MODEL = "opendde_v2"
+OPENDDE_JOB_NAME = "prediction"
+OPENDDE_MAX_CONSTRAINT_DISTANCE = 32.0
+OPENDDE_GUIDANCE_MIN_STEPS = 100
 
 # BindCraft
 BINDCRAFT_REPO = "https://github.com/martinpacesa/BindCraft.git"

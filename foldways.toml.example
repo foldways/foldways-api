@@ -22,6 +22,7 @@ enabled = [
     "immunebuilder",
     "protenix",
     "bioemu2",
+    "opendde",
 ]
 
 [services.boltz2]
@@ -121,6 +122,12 @@ max_containers = 5
 scaledown_window = 60
 
 [services.bioemu2]
+gpu = "H100"
+timeout = 1800
+max_containers = 5
+scaledown_window = 60
+
+[services.opendde]
 gpu = "H100"
 timeout = 1800
 max_containers = 5

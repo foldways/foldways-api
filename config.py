@@ -98,6 +98,11 @@ SERVICE_REGISTRY: dict[str, RegistryEntry] = {
         "BioEmu2Params",
         "BioEmu2 structure prediction, equilibrium ensemble sampling, and propagation in time.",
     ),
+    "opendde": RegistryEntry(
+        "services.opendde",
+        "OpenDDEParams",
+        "OpenDDE all-atom structure prediction, with distance and epitope constraints.",
+    ),
 }
 
 
@@ -164,6 +169,7 @@ SERVICE_DEFAULTS: dict[str, ServiceCompute] = {
     "immunebuilder": ServiceCompute(GPU_T4, MINUTES_15),
     "protenix": ServiceCompute(GPU_H100, MINUTES_30),
     "bioemu2": ServiceCompute(GPU_H100, MINUTES_30),
+    "opendde": ServiceCompute(GPU_H100, MINUTES_30),
 }
 
 
@@ -259,3 +265,8 @@ BIOEMU2_GPU = get_service_compute("bioemu2").gpu
 BIOEMU2_TIMEOUT = get_service_compute("bioemu2").timeout
 BIOEMU2_MAX_CONTAINERS = get_service_compute("bioemu2").max_containers
 BIOEMU2_SCALEDOWN_WINDOW = get_service_compute("bioemu2").scaledown_window
+
+OPENDDE_GPU = get_service_compute("opendde").gpu
+OPENDDE_TIMEOUT = get_service_compute("opendde").timeout
+OPENDDE_MAX_CONTAINERS = get_service_compute("opendde").max_containers
+OPENDDE_SCALEDOWN_WINDOW = get_service_compute("opendde").scaledown_window

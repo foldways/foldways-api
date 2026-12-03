@@ -38,6 +38,9 @@ from constants import (
     MINUTES_20,
     MINUTES_30,
     MINUTES_60,
+    OPENDDE_CACHE_FILES,
+    OPENDDE_CHECKPOINTS,
+    OPENDDE_DOWNLOAD_URL,
     PROTEINMPNN_CHECKPOINTS,
     PROTEINMPNN_WEIGHTS_URL,
     PROTENIX_CACHE_FILES,
@@ -58,6 +61,7 @@ from constants import (
     VOLUME_LIGANDMPNN_CACHE,
     VOLUME_MOCKS_DIR,
     VOLUME_MOCKS_SUBDIR,
+    VOLUME_OPENDDE_CACHE,
     VOLUME_PROTEINMPNN_CACHE,
     VOLUME_PROTENIX_CACHE,
     VOLUME_ROOT,
@@ -428,6 +432,33 @@ def download_bioemu2_weights():
     logger.info(f"BioEmu2 weights ready on Modal at {VOLUME_BIOEMU2_CACHE}")
 
 
+@app.function(image=download_image, volumes={VOLUME_ROOT: volume}, timeout=MINUTES_60)
+def download_opendde_weights():
+    """Pre-stage OpenDDE checkpoints and the CCD files from Hugging Face."""
+    import urllib.request
+
+    volume.reload()
+    cache_path = Path(VOLUME_OPENDDE_CACHE)
+    checkpoint_dir = cache_path / "checkpoint"
+    common_dir = cache_path / "common"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    common_dir.mkdir(parents=True, exist_ok=True)
+
+    downloads = [(f"{OPENDDE_DOWNLOAD_URL}/common/{name}", common_dir / name) for name in OPENDDE_CACHE_FILES]
+    downloads += [
+        (f"{OPENDDE_DOWNLOAD_URL}/{remote}", checkpoint_dir / name) for remote, name in OPENDDE_CHECKPOINTS.items()
+    ]
+    missing = [(url, dest) for url, dest in downloads if not dest.exists()]
+    if not missing:
+        logger.info("OpenDDE weights already on the volume. Skipping download.")
+        return
+    for url, dest in missing:
+        logger.info(f"Downloading OpenDDE weights: {url}")
+        urllib.request.urlretrieve(url, dest)
+    volume.commit()
+    logger.info(f"OpenDDE weights ready on Modal at {VOLUME_OPENDDE_CACHE}")
+
+
 def upload_mocks():
     """Copy the local mock fixtures onto the volume for mock job submissions."""
     logger.info("Uploading mock fixtures...")
@@ -453,6 +484,7 @@ DOWNLOADERS = {
     "immunebuilder": download_immunebuilder_weights,
     "protenix": download_protenix_weights,
     "bioemu2": download_bioemu2_weights,
+    "opendde": download_opendde_weights,
 }
 
 
