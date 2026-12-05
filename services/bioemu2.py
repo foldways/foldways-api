@@ -6,8 +6,9 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import (
     BIOEMU2_GPU,
@@ -46,26 +47,26 @@ MODE_COMMANDS = {"structure": "predict-structure", "equilibrium": "sample-equili
 
 
 # entities parameter types
-class ModifiedResidue(BaseModel):
+class ModifiedResidue(ServiceModel):
     res_id: int = Field(ge=1, description="Residue index (1-based) of the modified residue.", examples=[3])
     ccd_code: str = Field(description="CCD code of the modified residue.", examples=["TPO"])
 
 
-class Protein(BaseModel):
+class Protein(ServiceModel):
     entity_type: Literal["protein"] = Field(description="Entity type.")
     sequence: str = Field(description="Amino-acid sequence in one-letter codes.", examples=["MKTAYIAKQR"])
     asym_ids: list[str] = Field(min_length=1, description=ASYM_IDS_DESC, examples=[[CHAIN_ID_EXAMPLE]])
     mods: list[ModifiedResidue] = Field(default_factory=list, description="Modified residues in the chain.")
 
 
-class Nucleic(BaseModel):
+class Nucleic(ServiceModel):
     entity_type: Literal["rna", "dna"] = Field(description="Entity type.")
     sequence: str = Field(description="Nucleotide sequence.", examples=["GCAUAGC"])
     asym_ids: list[str] = Field(min_length=1, description=ASYM_IDS_DESC, examples=[[CHAIN_ID_EXAMPLE]])
     mods: list[ModifiedResidue] = Field(default_factory=list, description="Modified residues in the chain.")
 
 
-class Ligand(BaseModel):
+class Ligand(ServiceModel):
     """One non-polymer molecule. Give exactly one of `smiles` or `ccd_code`."""
 
     entity_type: Literal["ligand"] = Field(description="Entity type.")
@@ -90,14 +91,14 @@ Entity = Annotated[Protein | Nucleic | Ligand, Field(discriminator="entity_type"
 
 
 # bonds parameter types
-class BondAtom(BaseModel):
+class BondAtom(ServiceModel):
     asym_id: str = Field(description=CHAIN_ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     res_id: int = Field(ge=1, description="Residue index, 1-based (1 for ligands).", examples=[3])
     res_name: str = Field(description="Residue name, matching the sequence or modification.", examples=["CYS"])
     name: str = Field(description="Atom name, as in the component's CIF.", examples=["SG"])
 
 
-class Bond(BaseModel):
+class Bond(ServiceModel):
     """A non-standard covalent bond, such as a disulfide. Peptide bonds are inferred from the sequence."""
 
     atom1: BondAtom = Field(description="First atom in the bond.")
@@ -105,7 +106,7 @@ class Bond(BaseModel):
 
 
 # contacts parameter types
-class ContactToken(BaseModel):
+class ContactToken(ServiceModel):
     """One contact endpoint. Give `res_id` for a residue, `atom_name` for a ligand atom, or both."""
 
     asym_id: str = Field(description=CHAIN_ID_DESC, examples=[CHAIN_ID_EXAMPLE])
@@ -122,7 +123,7 @@ class ContactToken(BaseModel):
         return self
 
 
-class Contact(BaseModel):
+class Contact(ServiceModel):
     """A pair of tokens to keep close during sampling. It conditions the model and adds no covalent bond."""
 
     token1: ContactToken = Field(description="First residue or atom in the contact.")
@@ -132,7 +133,7 @@ class Contact(BaseModel):
     )
 
 
-class BioEmu2Params(BaseModel):
+class BioEmu2Params(ServiceModel):
     """Parameters BioEmu2 needs to sample structures of one biomolecular system.
 
     `mode` picks what is sampled. Use `structure` to predict the folded
@@ -195,6 +196,7 @@ class BioEmu2Params(BaseModel):
         ),
     )
     lag_time_ns: float | None = Field(
+        title="Lag time (ns)",
         default=None,
         gt=0,
         description=(

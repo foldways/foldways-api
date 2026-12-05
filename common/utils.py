@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import shutil
 import zipfile
 from collections.abc import Mapping
@@ -9,12 +10,14 @@ from typing import Protocol
 
 import modal
 from modal.types import InputStatus
+from pydantic.fields import ComputedFieldInfo, FieldInfo
 
 from common.registries import BatchState, JobRecord, JobState
 from constants import (
     JOB_COMPLETE_MARKER,
     JOB_ERROR_MARKER,
     MOCK_OUTPUT_DIR,
+    TERM_DISPLAY_NAMES,
     VOLUME_JOBS_DIR,
     VOLUME_MOCKS_DIR,
 )
@@ -315,3 +318,12 @@ def build_shared_args(params: LigandMpnnDesignParams, tmpdir: Path, checkpoint_p
             args += ["--repack_everything", "1"]
 
     return args
+
+
+def generate_field_title(field_name: str, field_info: FieldInfo | ComputedFieldInfo) -> str:
+    """Turn a field name into a sentence-case title, writing known acronyms and scores with their usual spelling and expanding common abbreviations."""
+    words = re.sub(r"([a-z])(\d)", r"\1_\2", field_name).split("_")
+    title = " ".join(TERM_DISPLAY_NAMES.get(word, word) for word in words)
+    if title.split(" ")[0].islower():
+        title = title[0].upper() + title[1:]
+    return title

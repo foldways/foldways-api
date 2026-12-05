@@ -83,6 +83,39 @@ GPU_H100 = "H100"
 GPU_H200 = "H200"
 GPU_B200 = "B200"
 
+TERM_DISPLAY_NAMES = {
+    "aa": "AA",
+    "ccd": "CCD",
+    "cif": "CIF",
+    "ddg": "ΔΔG",
+    "diffn": "diffusion",
+    "dna": "DNA",
+    "dtype": "data type",
+    "esm": "ESM",
+    "fasta": "FASTA",
+    "hetatm": "HETATM",
+    "id": "ID",
+    "ids": "IDs",
+    "iptm": "ipTM",
+    "ipsae": "ipSAE",
+    "iters": "iterations",
+    "mods": "modifications",
+    "msa": "MSA",
+    "mw": "MW",
+    "num": "number of",
+    "pae": "PAE",
+    "pdb": "PDB",
+    "pde": "PDE",
+    "pdockq": "pDockQ",
+    "plddt": "pLDDT",
+    "ptm": "pTM",
+    "res": "residue",
+    "rmsd": "RMSD",
+    "rna": "RNA",
+    "smiles": "SMILES",
+    "url": "URL",
+}
+
 # Boltz-2
 BOLTZ2_SPEC = "boltz==2.1.1"
 BOLTZ2_WEIGHTS_REPO = "boltz-community/boltz-2"

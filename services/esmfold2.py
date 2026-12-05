@@ -5,8 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import ESMFOLD2_GPU, ESMFOLD2_MAX_CONTAINERS, ESMFOLD2_SCALEDOWN_WINDOW, ESMFOLD2_TIMEOUT
 from constants import (
@@ -32,24 +33,24 @@ esmfold2_image = (
 )
 
 
-class Modification(BaseModel):
+class Modification(ServiceModel):
     position: int = Field(ge=0, description="Zero-indexed residue position of the modification.", examples=[0])
     ccd: str = Field(description="CCD code of the modified residue.", examples=["SEP"])
 
 
-class ProteinChain(BaseModel):
+class ProteinChain(ServiceModel):
     id: str | list[str] = Field(description="Chain id, or a list of ids for identical copies.", examples=["A"])
     sequence: str = Field(description="Amino-acid sequence in one-letter codes.", examples=["MKTAYIAKQR"])
     modifications: list[Modification] | None = Field(default=None, description="Modified residues in the chain.")
 
 
-class NucleicChain(BaseModel):
+class NucleicChain(ServiceModel):
     id: str | list[str] = Field(description="Chain id, or a list of ids for identical copies.", examples=["B"])
     sequence: str = Field(description="Nucleotide sequence.", examples=["GATC"])
     modifications: list[Modification] | None = Field(default=None, description="Modified residues in the chain.")
 
 
-class Ligand(BaseModel):
+class Ligand(ServiceModel):
     """One non-polymer molecule. Give exactly one of `smiles` or `ccd`."""
 
     id: str | list[str] = Field(description="Chain id, or a list of ids for identical copies.", examples=["L"])
@@ -63,7 +64,7 @@ class Ligand(BaseModel):
         return self
 
 
-class Entity(BaseModel):
+class Entity(ServiceModel):
     """One chain or molecule in the complex. Set exactly one entity type."""
 
     protein: ProteinChain | None = Field(default=None, description="A protein chain.")
@@ -78,7 +79,7 @@ class Entity(BaseModel):
         return self
 
 
-class ESMFold2Params(BaseModel):
+class ESMFold2Params(ServiceModel):
     """Parameters ESMFold2 needs to predict one biomolecular complex structure.
 
     `sequences` declares the entities in the complex. The remaining fields tune the

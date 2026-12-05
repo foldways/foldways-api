@@ -6,8 +6,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import ESMC_GPU, ESMC_MAX_CONTAINERS, ESMC_SCALEDOWN_WINDOW, ESMC_TIMEOUT
 from constants import (
@@ -34,7 +35,7 @@ esmc_image = (
 )
 
 
-class ESMCParams(BaseModel):
+class ESMCParams(ServiceModel):
     """Parameters for running ESMC over protein sequences.
 
     Two modes, selected by `mode`. `embed` runs one forward pass per sequence and

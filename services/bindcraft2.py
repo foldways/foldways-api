@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import BINDCRAFT2_GPU, BINDCRAFT2_MAX_CONTAINERS, BINDCRAFT2_SCALEDOWN_WINDOW, BINDCRAFT2_TIMEOUT
 from constants import (
@@ -80,7 +81,7 @@ PROPERTY_FLAGS = (
 )
 
 
-class TargetInput(BaseModel):
+class TargetInput(ServiceModel):
     """One target to design against, supplied as an inline structure or sequence."""
 
     name: str = Field(description="Label for this target, used in the target chain names and output.")
@@ -107,7 +108,7 @@ class TargetInput(BaseModel):
     )
 
 
-class BindCraft2Params(BaseModel):
+class BindCraft2Params(ServiceModel):
     """Parameters for de novo binder design against a target with BindCraft2 (BC2).
 
     BC2 optimises a binder with AlphaFold2 and ProteinMPNN, then evaluates it with
@@ -163,7 +164,9 @@ class BindCraft2Params(BaseModel):
         default=False, description="Re-predict each candidate from the pose the trajectory folded."
     )
     bigbang: bool = Field(
-        default=False, description="Seed the gradient stages so a binder starts folded from the origin."
+        title="Big bang",
+        default=False,
+        description="Seed the gradient stages so a binder starts folded from the origin.",
     )
     save_design_trajectory: bool = Field(
         default=True,

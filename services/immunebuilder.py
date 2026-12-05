@@ -5,8 +5,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import (
     IMMUNEBUILDER_GPU,
@@ -35,7 +36,7 @@ immunebuilder_image = (
 )
 
 
-class ImmuneBuilderParams(BaseModel):
+class ImmuneBuilderParams(ServiceModel):
     """Parameters for predicting an immune-receptor structure with ImmuneBuilder.
 
     ImmuneBuilder predicts the structure of an antibody, a nanobody, or a T-cell receptor

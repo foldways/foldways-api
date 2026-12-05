@@ -4,8 +4,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import CHAI_GPU, CHAI_MAX_CONTAINERS, CHAI_SCALEDOWN_WINDOW, CHAI_TIMEOUT
 from constants import (
@@ -32,7 +33,7 @@ chai_image = (
 )
 
 
-class ChaiParams(BaseModel):
+class ChaiParams(ServiceModel):
     """Parameters for all-atom structure prediction with Chai-1.
 
     The complex is given as an inline FASTA in Chai's format, where each entity has a

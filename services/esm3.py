@@ -5,8 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import ESM3_GPU, ESM3_MAX_CONTAINERS, ESM3_SCALEDOWN_WINDOW, ESM3_TIMEOUT
 from constants import (
@@ -33,7 +34,7 @@ esm3_image = (
 )
 
 
-class ESM3Params(BaseModel):
+class ESM3Params(ServiceModel):
     """Parameters for generating protein designs with ESM3.
 
     ESM3 is a generative masked language model. It is prompted with a sequence in

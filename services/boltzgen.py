@@ -6,8 +6,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import BOLTZGEN_GPU, BOLTZGEN_MAX_CONTAINERS, BOLTZGEN_SCALEDOWN_WINDOW, BOLTZGEN_TIMEOUT
 from constants import (
@@ -30,7 +31,7 @@ boltzgen_image = (
 )
 
 
-class DesignChain(BaseModel):
+class DesignChain(ServiceModel):
     id: str = Field(description="Chain id of the designed protein.", examples=["A"])
     sequence: str = Field(
         description="Designed length as a range like `80..140`, a fixed count, or an amino-acid sequence to redesign.",
@@ -38,14 +39,14 @@ class DesignChain(BaseModel):
     )
 
 
-class Target(BaseModel):
+class Target(ServiceModel):
     """A target structure the design is generated against, given as inline mmCIF."""
 
     cif: str = Field(description="Inline mmCIF content of the target (the file's text, not a path).")
     chain_ids: list[str] = Field(description="Chain ids in the mmCIF to include as the target.", examples=[["A"]])
 
 
-class BoltzGenParams(BaseModel):
+class BoltzGenParams(ServiceModel):
     """Parameters for de novo protein design with BoltzGen.
 
     Generates `num_designs` candidates, then filters to a diverse `budget`. A

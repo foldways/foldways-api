@@ -6,8 +6,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import VESM_GPU, VESM_MAX_CONTAINERS, VESM_SCALEDOWN_WINDOW, VESM_TIMEOUT
 from constants import (
@@ -38,7 +39,7 @@ vesm_image = (
 )
 
 
-class VESMParams(BaseModel):
+class VESMParams(ServiceModel):
     """Parameters for scoring sequence variants with VESM.
 
     VESM is a variant effect predictor distilled from the ESM2 family. Given a

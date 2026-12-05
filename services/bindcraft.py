@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import BINDCRAFT_GPU, BINDCRAFT_MAX_CONTAINERS, BINDCRAFT_SCALEDOWN_WINDOW, BINDCRAFT_TIMEOUT
 from constants import (
@@ -102,7 +103,7 @@ FilterPreset = Literal[
 ]
 
 
-class BindCraftParams(BaseModel):
+class BindCraftParams(ServiceModel):
     """Parameters for de novo binder design against a target with BindCraft.
 
     BindCraft hallucinates binders with AlphaFold2 backpropagation, redesigns them

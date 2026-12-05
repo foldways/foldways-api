@@ -5,8 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import (
     BOLTZ2_GPU,
@@ -44,26 +45,26 @@ MAX_DISTANCE_DESC = "Maximum distance in Angstroms (supported range 4-20 Å)."
 
 
 # sequences parameter types
-class Modification(BaseModel):
+class Modification(ServiceModel):
     position: int = Field(ge=1, description="Residue index (1-based) of the modified residue.", examples=[1])
     ccd: str = Field(description="CCD code of the modified residue.", examples=["SEP"])
 
 
-class Protein(BaseModel):
+class Protein(ServiceModel):
     id: str | list[str] = Field(description=ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     sequence: str = Field(description="Amino-acid sequence in one-letter codes.", examples=["MKTAYIAKQR"])
     modifications: list[Modification] | None = Field(default=None, description="Modified residues in the chain.")
     cyclic: bool = Field(default=False, description="Whether the chain is cyclic.")
 
 
-class Nucleic(BaseModel):  # dna or rna
+class Nucleic(ServiceModel):  # dna or rna
     id: str | list[str] = Field(description=ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     sequence: str = Field(description="Nucleotide sequence.", examples=["ATCG"])
     modifications: list[Modification] | None = Field(default=None, description="Modified residues in the chain.")
     cyclic: bool = Field(default=False, description="Whether the chain is cyclic.")
 
 
-class Ligand(BaseModel):
+class Ligand(ServiceModel):
     """One non-polymer molecule. Give exactly one of `smiles` or `ccd`."""
 
     id: str | list[str] = Field(description=ID_DESC, examples=[LIGAND_ID_EXAMPLE])
@@ -81,7 +82,7 @@ class Ligand(BaseModel):
         return self
 
 
-class Sequence(BaseModel):
+class Sequence(ServiceModel):
     """One chain or molecule in the complex. Set exactly one entity type."""
 
     protein: Protein | None = Field(default=None, description="A protein chain, as an amino-acid sequence.")
@@ -96,7 +97,7 @@ class Sequence(BaseModel):
         return self
 
 
-class Atom(BaseModel):
+class Atom(ServiceModel):
     chain_id: str = Field(description=CHAIN_ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     residue: int = Field(ge=1, description="Residue index, 1-based (1 for ligands).", examples=[1])
     atom_name: str = Field(description="Atom name, as in the component's CIF.", examples=["CA"])
@@ -106,7 +107,7 @@ class Atom(BaseModel):
         return [self.chain_id, self.residue, self.atom_name]
 
 
-class Token(BaseModel):
+class Token(ServiceModel):
     chain_id: str = Field(description=CHAIN_ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     residue: int | str = Field(description="Residue index (1-based), or atom name for ligand chains.", examples=[10])
 
@@ -116,12 +117,12 @@ class Token(BaseModel):
 
 
 # constraints parameter types
-class Bond(BaseModel):
+class Bond(ServiceModel):
     atom1: Atom = Field(description="First atom in the bond.")
     atom2: Atom = Field(description="Second atom in the bond.")
 
 
-class Pocket(BaseModel):
+class Pocket(ServiceModel):
     binder: str = Field(
         description="Chain id of the binder (the chain binding the pocket).",
         examples=[CHAIN_ID_EXAMPLE],
@@ -131,14 +132,14 @@ class Pocket(BaseModel):
     force: bool = Field(default=False, description=FORCE_DESC)
 
 
-class Contact(BaseModel):
+class Contact(ServiceModel):
     token1: Token = Field(description="First residue or atom in the contact.")
     token2: Token = Field(description="Second residue or atom in the contact.")
     max_distance: float = Field(default=6.0, ge=4.0, le=20.0, description=MAX_DISTANCE_DESC)
     force: bool = Field(default=False, description=FORCE_DESC)
 
 
-class Constraint(BaseModel):
+class Constraint(ServiceModel):
     """One structural constraint. Set exactly one type."""
 
     bond: Bond | None = Field(
@@ -158,7 +159,7 @@ class Constraint(BaseModel):
 
 
 # templates parameter types
-class Template(BaseModel):
+class Template(ServiceModel):
     """A structural template to guide the prediction of one or more chains.
 
     boltz2 reads templates from disk, but this API takes them over HTTP, so the
@@ -196,14 +197,14 @@ class Template(BaseModel):
 
 
 # properties parameter types
-class Affinity(BaseModel):
+class Affinity(ServiceModel):
     binder: str = Field(
         description="Chain id of the ligand to score for binding affinity. Must match a ligand `id` in `sequences`.",
         examples=[LIGAND_ID_EXAMPLE],
     )
 
 
-class Property(BaseModel):
+class Property(ServiceModel):
     """A property to compute. Only affinity is currently supported."""
 
     affinity: Affinity | None = Field(
@@ -217,7 +218,7 @@ class Property(BaseModel):
         return self
 
 
-class Boltz2Params(BaseModel):
+class Boltz2Params(ServiceModel):
     """Parameters Boltz-2 needs to predict one biomolecular complex.
 
     `sequences` declares the entities in the complex and is the only required

@@ -6,8 +6,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import (
     build_shared_args,
     format_run_log,
@@ -46,7 +47,7 @@ proteinmpnn_image = (
 )
 
 
-class ProteinMPNNParams(BaseModel):
+class ProteinMPNNParams(ServiceModel):
     """Parameters for designing sequences for a backbone with ProteinMPNN.
 
     ProteinMPNN is an inverse-folding model. Given a backbone structure it designs
@@ -130,8 +131,12 @@ class ProteinMPNNParams(BaseModel):
     number_of_packs_per_design: int = Field(
         default=4, ge=1, description="Independent side-chain packing samples per design."
     )
-    sc_num_denoising_steps: int = Field(default=3, ge=1, description="Denoising steps for side-chain packing.")
-    sc_num_samples: int = Field(default=16, ge=1, description="Samples drawn per side-chain packing step.")
+    sc_num_denoising_steps: int = Field(
+        default=3, ge=1, title="Side chain denoising steps", description="Denoising steps for side-chain packing."
+    )
+    sc_num_samples: int = Field(
+        default=16, ge=1, title="Side chain samples", description="Samples drawn per side-chain packing step."
+    )
     repack_everything: bool = Field(
         default=False, description="Repack all side chains, including fixed residues, rather than only designed ones."
     )

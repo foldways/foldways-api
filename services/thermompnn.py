@@ -5,8 +5,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import modal
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import THERMOMPNN_GPU, THERMOMPNN_MAX_CONTAINERS, THERMOMPNN_SCALEDOWN_WINDOW, THERMOMPNN_TIMEOUT
 from constants import (
@@ -51,7 +52,7 @@ thermompnn_image = (
 )
 
 
-class ThermoMPNNParams(BaseModel):
+class ThermoMPNNParams(ServiceModel):
     """Parameters for predicting point-mutation stability changes with ThermoMPNN.
 
     ThermoMPNN runs site-saturation mutagenesis over a chain: for every position it

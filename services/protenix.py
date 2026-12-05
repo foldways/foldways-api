@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
+from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import (
     PROTENIX_GPU,
@@ -61,24 +62,24 @@ DEFAULT_MODEL = "protenix_base_default_v1.0.0"
 JOB_NAME = "prediction"
 
 
-class Modification(BaseModel):
+class Modification(ServiceModel):
     position: int = Field(ge=1, description="Residue index (1-based) of the modified residue.", examples=[1])
     ccd: str = Field(description="CCD code of the modified residue.", examples=["SEP"])
 
 
-class Protein(BaseModel):
+class Protein(ServiceModel):
     id: str | list[str] = Field(description=ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     sequence: str = Field(description="Amino-acid sequence in one-letter codes.", examples=["MKTAYIAKQR"])
     modifications: list[Modification] | None = Field(default=None, description="Modified residues in the chain.")
 
 
-class Nucleic(BaseModel):  # dna or rna
+class Nucleic(ServiceModel):  # dna or rna
     id: str | list[str] = Field(description=ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     sequence: str = Field(description="Nucleotide sequence.", examples=["ATCG"])
     modifications: list[Modification] | None = Field(default=None, description="Modified residues in the chain.")
 
 
-class Ligand(BaseModel):
+class Ligand(ServiceModel):
     """One non-polymer molecule. Give exactly one of `smiles` or `ccd`."""
 
     id: str | list[str] = Field(description=ID_DESC, examples=[LIGAND_ID_EXAMPLE])
@@ -100,12 +101,12 @@ class Ligand(BaseModel):
         return self
 
 
-class Ion(BaseModel):
+class Ion(ServiceModel):
     id: str | list[str] = Field(description=ID_DESC, examples=[LIGAND_ID_EXAMPLE])
     ccd: str = Field(description="Ion as a CCD code.", examples=["MG"])
 
 
-class Sequence(BaseModel):
+class Sequence(ServiceModel):
     """One chain or molecule in the complex. Set exactly one entity type."""
 
     protein: Protein | None = Field(default=None, description="A protein chain, as an amino-acid sequence.")
@@ -129,13 +130,13 @@ class Sequence(BaseModel):
         raise ValueError("sequence has no entity set")  # unreachable, guarded by validate_one_entity_type
 
 
-class Atom(BaseModel):
+class Atom(ServiceModel):
     chain_id: str = Field(description=CHAIN_ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     residue: int = Field(ge=1, description="Residue index, 1-based (1 for ligands).", examples=[1])
     atom_name: str = Field(description="Atom name, as in the component's CIF.", examples=["CA"])
 
 
-class Token(BaseModel):
+class Token(ServiceModel):
     chain_id: str = Field(description=CHAIN_ID_DESC, examples=[CHAIN_ID_EXAMPLE])
     residue: int = Field(ge=1, description="Residue index (1-based).", examples=[1])
     atom_name: str | None = Field(
@@ -145,14 +146,14 @@ class Token(BaseModel):
     )
 
 
-class Bond(BaseModel):
+class Bond(ServiceModel):
     """A covalent bond between a polymer and a ligand, or between two ligands."""
 
     atom1: Atom = Field(description="First atom in the bond.")
     atom2: Atom = Field(description="Second atom in the bond.")
 
 
-class Contact(BaseModel):
+class Contact(ServiceModel):
     """A soft distance constraint between two residues or atoms."""
 
     token1: Token = Field(description="First residue or atom in the contact.")
@@ -161,7 +162,7 @@ class Contact(BaseModel):
     min_distance: float = Field(default=0.0, ge=0, description="Expected minimum distance in Angstroms.")
 
 
-class Pocket(BaseModel):
+class Pocket(ServiceModel):
     """A soft binding-site constraint between a binder chain and contact residues."""
 
     binder: str = Field(description="Chain id of the binder.", examples=[LIGAND_ID_EXAMPLE])
@@ -169,7 +170,7 @@ class Pocket(BaseModel):
     max_distance: float = Field(default=6.0, gt=0, description="Maximum distance in Angstroms.")
 
 
-class Constraint(BaseModel):
+class Constraint(ServiceModel):
     """One structural constraint. Set exactly one type."""
 
     contact: Contact | None = Field(default=None, description="A distance constraint between two residues or atoms.")
@@ -182,7 +183,7 @@ class Constraint(BaseModel):
         return self
 
 
-class ProtenixParams(BaseModel):
+class ProtenixParams(ServiceModel):
     """Parameters Protenix needs to predict one biomolecular complex.
 
     `sequences` declares the entities in the complex and is the only required field.
