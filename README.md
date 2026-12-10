@@ -1,13 +1,47 @@
-# Foldways API
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
+    <img alt="Foldways API" src="assets/wordmark-light.svg" width="560">
+  </picture>
+</p>
 
-[![Python](https://img.shields.io/badge/python-3.12+-blue.svg?logo=python&logoColor=white)](https://www.python.org)
-[![Modal](https://img.shields.io/badge/deployed%20on-Modal-7C3AED.svg?logo=modal&logoColor=white)](https://modal.com)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![uv](https://img.shields.io/badge/uv-DE5FE9.svg?logo=uv&logoColor=white)](https://github.com/astral-sh/uv)
-[![Ruff](https://img.shields.io/badge/Ruff-000000.svg?logo=ruff&logoColor=white)](https://github.com/astral-sh/ruff)
+<h1 align="center">Run your own protein design stack</h1>
 
-Deploy popular protein engineering tools behind a REST API in your Modal
-account.
+<p align="center">
+  <a href="https://github.com/foldways/foldways-api/blob/main/LICENSE">
+    <img alt="License: MIT" src="https://img.shields.io/github/license/foldways/foldways-api.svg?color=yellow">
+  </a>
+  <a href="https://www.python.org">
+    <img alt="Python" src="https://img.shields.io/badge/python-3.12+-blue.svg?logo=python&logoColor=white">
+  </a>
+  <a href="https://modal.com">
+    <img alt="Modal" src="https://img.shields.io/badge/Modal-7C3AED.svg?logo=modal&logoColor=white">
+  </a>
+  <a href="https://fastapi.tiangolo.com">
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white">
+  </a>
+  <a href="https://github.com/astral-sh/uv">
+    <img alt="uv" src="https://img.shields.io/badge/uv-DE5FE9.svg?logo=uv&logoColor=white">
+  </a>
+  <a href="https://github.com/astral-sh/ruff">
+    <img alt="Ruff" src="https://img.shields.io/badge/Ruff-000000.svg?logo=ruff&logoColor=white">
+  </a>
+  <a href="https://github.com/foldways/foldways-api/actions/workflows/ci.yml">
+    <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/foldways/foldways-api/ci.yml.svg?branch=main&label=CI">
+  </a>
+</p>
+
+<h4 align="center">
+  <a href="https://foldways.github.io/foldways-api/">API docs</a> &middot;
+  <a href="#services">Services</a> &middot;
+  <a href="#quickstart">Quickstart</a> &middot;
+  <a href="#ai-agents">AI agents</a>
+</h4>
+
+<p align="center">
+  Deploy popular protein design tools behind a REST API in your Modal
+  account.
+</p>
 
 ## Contents
 
@@ -17,15 +51,15 @@ account.
 - [Requirements](#requirements)
 - [Quickstart](#quickstart)
 - [Usage](#usage)
-- [Usage with an agent](#usage-with-an-agent)
+- [AI agents](#ai-agents)
 - [Configuration](#configuration)
 - [Contributing](#contributing)
 - [License](#license)
 
 ## About Foldways API
 
-Computational tools for protein engineering have become incredibly powerful over
-the past few years. An array of models now covers structure prediction, inverse
+Computational tools for protein design have become incredibly powerful over the
+past few years. An array of models now covers structure prediction, inverse
 folding, binder design, and stability prediction. Altogether, they have
 transformed the field.
 
@@ -60,9 +94,9 @@ Every tool is exposed through the same lifecycle:
    directory as a zip.
 
 Foldways API creates a Modal volume in your account. The volume is used to store
-ML weights and any large artifacts needed to deploy the protein engineering
-tools. It is also used to store workload results, so they outlive the container
-that produced them and stay available after the GPU has scaled down.
+ML weights and any large artifacts needed to deploy the protein design tools. It
+is also used to store workload results, so they outlive the container that
+produced them and stay available after the GPU has scaled down.
 
 Each service publishes its parameter schema at `GET /services/{name}`, and the
 whole API is documented at
@@ -104,23 +138,23 @@ Pass the name as `service` in a job or batch request, or as the path in
 
 ### Planned
 
-| Service         | Codebase                                                                                      | Type                 |
-| --------------- | --------------------------------------------------------------------------------------------- | -------------------- |
-| Aggrescan3D     | [lcbio/aggrescan3d](https://bitbucket.org/lcbio/aggrescan3d/src/master/)                      | Scoring              |
-| DeepImmuno      | [frankligy/DeepImmuno](https://github.com/frankligy/DeepImmuno)                               | Scoring              |
-| DeepViscosity   | [Lailabcode/DeepViscosity](https://github.com/Lailabcode/DeepViscosity)                       | Scoring              |
-| ESM-Scan        | [xuebingwu/ESM-Scan](https://github.com/xuebingwu/ESM-Scan)                                   | Scoring              |
-| NetSolP         | [teevee112/NetSolP-1.0](https://github.com/teevee112/NetSolP-1.0)                             | Scoring              |
-| ProteinMPNN-ddg | [PeptoneLtd/proteinmpnn_ddg](https://github.com/PeptoneLtd/proteinmpnn_ddg)                   | Scoring              |
-| TemStaPro       | [ievapudz/TemStaPro](https://github.com/ievapudz/TemStaPro)                                   | Scoring              |
-| ThermoMPNN-D    | [Kuhlman-Lab/ThermoMPNN-D](https://github.com/Kuhlman-Lab/ThermoMPNN-D)                       | Scoring              |
-| AntiBMPNN       | [zeysun/AntiBMPNN](https://github.com/zeysun/AntiBMPNN)                                       | Sequence design      |
-| AntiFold        | [oxpig/AntiFold](https://github.com/oxpig/AntiFold)                                           | Sequence design      |
-| BioPhi          | [Merck/BioPhi](https://github.com/Merck/BioPhi)                                               | Sequence design      |
-| Humatch         | [oxpig/Humatch](https://github.com/oxpig/Humatch)                                             | Sequence design      |
-| HyperMPNN       | [meilerlab/HyperMPNN](https://github.com/meilerlab/HyperMPNN)                                 | Sequence design      |
-| Lacuna          | [mooreneural/lacuna](https://github.com/mooreneural/lacuna)                                   | Pocket detection     |
-| SO3LR           | [general-molecular-simulations/so3lr](https://github.com/general-molecular-simulations/so3lr) | Simulation           |
+| Service         | Codebase                                                                                      | Type             |
+| --------------- | --------------------------------------------------------------------------------------------- | ---------------- |
+| Aggrescan3D     | [lcbio/aggrescan3d](https://bitbucket.org/lcbio/aggrescan3d/src/master/)                      | Scoring          |
+| DeepImmuno      | [frankligy/DeepImmuno](https://github.com/frankligy/DeepImmuno)                               | Scoring          |
+| DeepViscosity   | [Lailabcode/DeepViscosity](https://github.com/Lailabcode/DeepViscosity)                       | Scoring          |
+| ESM-Scan        | [xuebingwu/ESM-Scan](https://github.com/xuebingwu/ESM-Scan)                                   | Scoring          |
+| NetSolP         | [teevee112/NetSolP-1.0](https://github.com/teevee112/NetSolP-1.0)                             | Scoring          |
+| ProteinMPNN-ddg | [PeptoneLtd/proteinmpnn_ddg](https://github.com/PeptoneLtd/proteinmpnn_ddg)                   | Scoring          |
+| TemStaPro       | [ievapudz/TemStaPro](https://github.com/ievapudz/TemStaPro)                                   | Scoring          |
+| ThermoMPNN-D    | [Kuhlman-Lab/ThermoMPNN-D](https://github.com/Kuhlman-Lab/ThermoMPNN-D)                       | Scoring          |
+| AntiBMPNN       | [zeysun/AntiBMPNN](https://github.com/zeysun/AntiBMPNN)                                       | Sequence design  |
+| AntiFold        | [oxpig/AntiFold](https://github.com/oxpig/AntiFold)                                           | Sequence design  |
+| BioPhi          | [Merck/BioPhi](https://github.com/Merck/BioPhi)                                               | Sequence design  |
+| Humatch         | [oxpig/Humatch](https://github.com/oxpig/Humatch)                                             | Sequence design  |
+| HyperMPNN       | [meilerlab/HyperMPNN](https://github.com/meilerlab/HyperMPNN)                                 | Sequence design  |
+| Lacuna          | [mooreneural/lacuna](https://github.com/mooreneural/lacuna)                                   | Pocket detection |
+| SO3LR           | [general-molecular-simulations/so3lr](https://github.com/general-molecular-simulations/so3lr) | Simulation       |
 
 ## Requirements
 
@@ -233,7 +267,7 @@ curl "$FOLDWAYS_API_URL/batches/<batch_id>"
 Every parameter each service accepts is listed at `GET /services/{name}`, or
 browsable in the [API docs](https://foldways.github.io/foldways-api/).
 
-## Usage with an agent
+## AI agents
 
 Agents can use Foldways by calling the REST API directly, or through its MCP
 server.
