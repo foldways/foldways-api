@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Foldways API">
+  <title>Foldways API</title>
+  <g transform="translate(3.630 -0.575) scale(1.4)">
+    <rect x="7.54871" y="7.25" width="74" height="19.5" rx="5" fill="#2DD4BF" transform="translate(0 17) skewX(-20) translate(0 -17)"/>
+    <rect x="7.54871" y="36.375" width="56" height="19.5" rx="5" fill="#14B8A6" transform="translate(0 46.125) skewX(-20) translate(0 -46.125)"/>
+    <rect x="7.54871" y="65.5" width="38" height="19.5" rx="5" fill="#0F766E" transform="translate(0 75.25) skewX(-20) translate(0 -75.25)"/>
+  </g>
+</svg>
