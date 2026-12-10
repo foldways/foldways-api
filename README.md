@@ -8,27 +8,13 @@
 <h1 align="center">Run your own protein design stack</h1>
 
 <p align="center">
-  <a href="https://github.com/foldways/foldways-api/blob/main/LICENSE">
-    <img alt="License: MIT" src="https://img.shields.io/github/license/foldways/foldways-api.svg?color=yellow">
-  </a>
-  <a href="https://www.python.org">
-    <img alt="Python" src="https://img.shields.io/badge/python-3.12+-blue.svg?logo=python&logoColor=white">
-  </a>
-  <a href="https://modal.com">
-    <img alt="Modal" src="https://img.shields.io/badge/Modal-7C3AED.svg?logo=modal&logoColor=white">
-  </a>
-  <a href="https://fastapi.tiangolo.com">
-    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white">
-  </a>
-  <a href="https://github.com/astral-sh/uv">
-    <img alt="uv" src="https://img.shields.io/badge/uv-DE5FE9.svg?logo=uv&logoColor=white">
-  </a>
-  <a href="https://github.com/astral-sh/ruff">
-    <img alt="Ruff" src="https://img.shields.io/badge/Ruff-000000.svg?logo=ruff&logoColor=white">
-  </a>
-  <a href="https://github.com/foldways/foldways-api/actions/workflows/ci.yml">
-    <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/foldways/foldways-api/ci.yml.svg?branch=main&label=CI">
-  </a>
+  <a href="https://github.com/foldways/foldways-api/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/foldways/foldways-api.svg?color=yellow"></a>
+  <a href="https://www.python.org"><img alt="Python" src="https://img.shields.io/badge/python-3.12+-blue.svg?logo=python&logoColor=white"></a>
+  <a href="https://modal.com"><img alt="Modal" src="https://img.shields.io/badge/Modal-7C3AED.svg?logo=modal&logoColor=white"></a>
+  <a href="https://fastapi.tiangolo.com"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white"></a>
+  <a href="https://github.com/astral-sh/uv"><img alt="uv" src="https://img.shields.io/badge/uv-DE5FE9.svg?logo=uv&logoColor=white"></a>
+  <a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/badge/Ruff-000000.svg?logo=ruff&logoColor=white"></a>
+  <a href="https://github.com/foldways/foldways-api/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/foldways/foldways-api/ci.yml.svg?branch=main&label=CI"></a>
 </p>
 
 <h4 align="center">
