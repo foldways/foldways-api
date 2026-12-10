@@ -1,12 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 763 113" width="763" height="113" role="img" aria-label="Foldways API">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 741 113" width="741" height="113" role="img" aria-label="Foldways API">
   <title>Foldways API</title>
-  <g transform="translate(0 46.125) skewX(-20) translate(0 -46.125)">
-    <rect x="18.1493" y="7.25" width="19" height="77.75" rx="5" fill="#5EEAD4"/>
-    <rect x="46.1493" y="7.25" width="19" height="77.75" rx="5" fill="#2DD4BF"/>
-    <rect x="74.1493" y="7.25" width="19" height="77.75" rx="5" fill="#0D9488"/>
-  </g>
-  <text x="128.549" y="84" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="104" font-weight="700"
+  <rect x="7.54871" y="7.25" width="74" height="19.5" rx="5" fill="#5EEAD4" transform="translate(0 17) skewX(-20) translate(0 -17)"/>
+  <rect x="7.54871" y="36.375" width="56" height="19.5" rx="5" fill="#2DD4BF" transform="translate(0 46.125) skewX(-20) translate(0 -46.125)"/>
+  <rect x="7.54871" y="65.5" width="38" height="19.5" rx="5" fill="#0D9488" transform="translate(0 75.25) skewX(-20) translate(0 -75.25)"/>
+  <text x="106.347" y="84" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="104" font-weight="700"
     letter-spacing="-2" fill="#F1F5F9">Foldways</text>
-  <text x="600.799" y="84" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="104" font-weight="500"
+  <text x="578.597" y="84" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="104" font-weight="500"
     letter-spacing="2" fill="#94A3B8">API</text>
 </svg>
