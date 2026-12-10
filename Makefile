@@ -1,4 +1,4 @@
-.PHONY: install install-dev setup deploy format typecheck test openapi
+.PHONY: install install-dev setup deploy format typecheck test openapi release
 
 export UV_FROZEN := 1
 
@@ -26,3 +26,7 @@ test:
 
 openapi:
 	uv run python -m scripts.make_openapi
+
+# Bump the version, commit, tag and push. BUMP is patch, minor or major.
+release:
+	uv run python -m scripts.make_release $(BUMP)
