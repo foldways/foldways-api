@@ -39,13 +39,30 @@ vesm_image = (
 )
 
 
+class SequenceVariants(ServiceModel):
+    """A wildtype sequence and the mutations to score against it."""
+
+    sequence: str = Field(
+        description="Wildtype protein sequence in one-letter codes.",
+        examples=["MVNSTHRGMHTSLHLWNRSSYRLHSNASESLGKGYSDGGCYEQLFVSPEVFVTLGVISLLENILV"],
+    )
+    mutations: list[str] = Field(
+        min_length=1,
+        description="Mutations to score against this sequence. Each is a wildtype residue, a 1-based position, "
+        "and a mutant residue, e.g. `M1Y`. Join a multiple mutant with colons, e.g. `M1Y:V2T`.",
+        examples=[["M1Y", "V2T", "M1Y:V2T"]],
+    )
+
+
 class VESMParams(ServiceModel):
     """Parameters for scoring sequence variants with VESM.
 
-    VESM is a variant effect predictor distilled from the ESM2 family. Given a
-    wildtype protein sequence and a set of mutations it returns a score per
-    mutation, the summed log-likelihood ratio of the mutant residues against the
-    wildtype. More negative means more deleterious.
+    VESM is a variant effect predictor distilled from the ESM2 family. Given one
+    or more wildtype protein sequences, each with its own mutations, it returns a
+    score per mutation, the summed log-likelihood ratio of the mutant residues
+    against the wildtype. More negative means more deleterious.
+
+    One result file is written per sequence, in the order the sequences are given.
 
     Each mutation is a wildtype residue, a 1-based position, and a mutant residue,
     e.g. `M1Y`. A double mutant joins single mutations with a colon, e.g. `M1Y:V2T`.
@@ -55,15 +72,9 @@ class VESMParams(ServiceModel):
     best, following VESM's own tiling.
     """
 
-    sequence: str = Field(
-        description="Wildtype protein sequence in one-letter codes.",
-        examples=["MVNSTHRGMHTSLHLWNRSSYRLHSNASESLGKGYSDGGCYEQLFVSPEVFVTLGVISLLENILV"],
-    )
-    mutations: list[str] = Field(
+    sequences: list[SequenceVariants] = Field(
         min_length=1,
-        description="Mutations to score, each as wildtype residue, 1-based position, and mutant residue. "
-        "Join a multiple mutant with colons, e.g. `M1Y:V2T`.",
-        examples=[["M1Y", "V2T", "M1Y:V2T"]],
+        description="Wildtype sequences to score, each with its own mutations. One result file is written per sequence.",
     )
     model_name: Literal["VESM_35M", "VESM_150M", "VESM_650M", "VESM_3B"] = Field(
         default="VESM_650M",
@@ -71,24 +82,22 @@ class VESMParams(ServiceModel):
     )
 
     @model_validator(mode="after")
-    def check_sequence_and_mutations(self) -> "VESMParams":
-        """Reject an empty sequence and any mutation that does not match it.
-
-        Each mutation's wildtype residue and position are checked against the
-        sequence here, so a malformed or mismatched mutation fails before the GPU
-        run rather than producing a silently wrong score.
-        """
-        if not self.sequence:
-            raise ValueError("sequence must not be empty.")
-        for variant in self.mutations:
-            for mutation in variant.split(":"):
-                wildtype, position, mutant = mutation[:1], mutation[1:-1], mutation[-1:]
-                if wildtype not in AMINO_ACID_ONE_LETTER or mutant not in AMINO_ACID_ONE_LETTER:
-                    raise ValueError(f"Mutation '{mutation}' must be a residue, a position, and a residue, e.g. M1Y.")
-                if not position.isdigit() or not 1 <= int(position) <= len(self.sequence):
-                    raise ValueError(f"Mutation '{mutation}' has a position outside the sequence.")
-                if self.sequence[int(position) - 1] != wildtype:
-                    raise ValueError(f"Mutation '{mutation}' wildtype residue does not match the sequence.")
+    def check_sequences_and_mutations(self) -> "VESMParams":
+        """Reject an empty sequence or a mutation that does not match its sequence."""
+        for entry in self.sequences:
+            if not entry.sequence:
+                raise ValueError("sequence must not be empty.")
+            for variant in entry.mutations:
+                for mutation in variant.split(":"):
+                    wildtype, position, mutant = mutation[:1], mutation[1:-1], mutation[-1:]
+                    if wildtype not in AMINO_ACID_ONE_LETTER or mutant not in AMINO_ACID_ONE_LETTER:
+                        raise ValueError(
+                            f"Mutation '{mutation}' must be a residue, a position, and a residue, e.g. M1Y."
+                        )
+                    if not position.isdigit() or not 1 <= int(position) <= len(entry.sequence):
+                        raise ValueError(f"Mutation '{mutation}' has a position outside the sequence.")
+                    if entry.sequence[int(position) - 1] != wildtype:
+                        raise ValueError(f"Mutation '{mutation}' wildtype residue does not match the sequence.")
         return self
 
 
@@ -197,9 +206,6 @@ def score_variants(model, tokenizer, sequence: str, mutations: list[str]) -> lis
 def run(job_id: str, job_name: str | None, params: dict) -> None:
     """Score sequence variants with VESM and persist the output.
 
-    predictions.json holds the per-mutation scores, and metadata.json records the
-    model and sequence the scores were computed for.
-
     Args:
         job_id: Unique id identifying the job.
         job_name: The caller's label for the job, recorded in the run log. None
@@ -219,18 +225,23 @@ def run(job_id: str, job_name: str | None, params: dict) -> None:
             output_dir = Path(tmpdir) / "output"
             output_dir.mkdir()
 
-            predictions = score_variants(model, tokenizer, job_params.sequence, job_params.mutations)
-            (output_dir / "predictions.json").write_text(json.dumps(predictions, indent=2))
+            total = 0
+            for i, entry in enumerate(job_params.sequences):
+                predictions = score_variants(model, tokenizer, entry.sequence, entry.mutations)
+                (output_dir / f"predictions_{i}.json").write_text(json.dumps(predictions, indent=2))
+                total += len(predictions)
             metadata = {
                 "model": job_params.model_name,
                 "base_model": VESM_MODELS[job_params.model_name],
-                "sequence": job_params.sequence,
-                "num_mutations": len(job_params.mutations),
+                "sequences": [entry.sequence for entry in job_params.sequences],
+                "num_mutations": [len(entry.mutations) for entry in job_params.sequences],
             }
             (output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2))
             persist_job_output(job_id, output_dir)
 
-        summary = f"Scored {len(predictions)} mutation(s) with {job_params.model_name}"
+        summary = (
+            f"Scored {total} mutation(s) across {len(job_params.sequences)} sequence(s) with {job_params.model_name}"
+        )
         log = format_run_log(job_id, job_name, "vesm", VESM_SPEC, "", summary, stderr, started_at)
         mark_job_complete(job_id, log)
         logger.info(f"Done: job={job_id}")
