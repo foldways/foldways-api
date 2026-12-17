@@ -38,11 +38,14 @@ esmc_image = (
 class ESMCParams(ServiceModel):
     """Parameters for running ESMC over protein sequences.
 
-    Two modes, selected by `mode`. `embed` runs one forward pass per sequence and
-    returns representations. `variant_scores` runs masked leave-one-out inference,
-    one forward pass per residue, and returns a log-likelihood-ratio matrix for
-    every single substitution. Variant scoring is therefore far heavier, roughly
-    the sequence length times the cost of embedding.
+    Three modes, selected by `mode`. `embed` runs one forward pass per sequence and
+    returns representations. `score_naturalness` also runs one forward pass per
+    sequence and returns, at each position, the log-likelihood of the residue that
+    is there, a measure of how expected the sequence is. `scan_substitutions` runs
+    masked leave-one-out inference, one forward pass per residue, and returns a
+    log-likelihood-ratio matrix for every single substitution. Scanning is
+    therefore far heavier, roughly the sequence length times the cost of the other
+    two modes.
 
     Each sequence is processed independently, with one result file written per
     sequence, so a job can cover a batch of them.
@@ -53,9 +56,12 @@ class ESMCParams(ServiceModel):
         description="Protein sequences in one-letter codes, one result file written per sequence.",
         examples=[["MKTAYIAKQR"]],
     )
-    mode: Literal["embed", "variant_scores"] = Field(
+    mode: Literal["embed", "scan_substitutions", "score_naturalness"] = Field(
         default="embed",
-        description="`embed` returns representations. `variant_scores` returns per-substitution scores.",
+        description=(
+            "`embed` returns representations. `scan_substitutions` returns a score for every single "
+            "substitution. `score_naturalness` returns a per-residue log-likelihood of the sequence as it stands."
+        ),
     )
     return_logits: bool = Field(
         default=True,
@@ -128,8 +134,8 @@ def write_embeddings(model, sequences: list[str], return_logits: bool, output_di
     return embedding_dim
 
 
-def write_variant_scores(model, sequences: list[str], output_dir: Path) -> None:
-    """Score every single substitution per sequence and write variant_scores_{i}.npz.
+def write_substitution_scores(model, sequences: list[str], output_dir: Path) -> None:
+    """Score every single substitution per sequence and write substitution_scores_{i}.npz.
 
     Follows the ESMC mutation-scoring method: mask each position in turn, run the
     model, and read the predicted distribution at that position. Each file holds an
@@ -163,7 +169,37 @@ def write_variant_scores(model, sequences: list[str], output_dir: Path) -> None:
             llr[position] = (log_probs[aa_indices] - wild_type_log_prob).cpu().numpy()
             probs = torch.softmax(position_logits, dim=-1)
             entropy[position] = float(-(probs * torch.log2(probs + 1e-9)).sum())
-        np.savez(output_dir / f"variant_scores_{i}.npz", llr=llr, entropy=entropy)
+        np.savez(output_dir / f"substitution_scores_{i}.npz", llr=llr, entropy=entropy)
+
+
+def write_naturalness_scores(model, sequences: list[str], output_dir: Path) -> None:
+    """Score each sequence's naturalness and write naturalness_scores_{i}.npz.
+
+    Runs one forward pass over the unmasked sequence and reads, at each position,
+    the model's log-likelihood of the residue that is actually there. Each file
+    holds a log_likelihoods array of shape [length], one value per residue, where
+    higher means the model finds that residue more expected in its context. A
+    consumer aggregates these into a per-sequence score, such as the mean.
+
+    The tokenizer prepends a BOS token, so sequence position i reads its
+    distribution from logits index i + 1.
+    """
+    import numpy as np  # pyright: ignore[reportMissingImports]
+    import torch  # pyright: ignore[reportMissingImports]
+    from esm.sdk.api import ESMProtein, LogitsConfig  # pyright: ignore[reportMissingImports]
+    from esm.tokenization import get_esmc_model_tokenizers  # pyright: ignore[reportMissingImports]
+
+    vocab = get_esmc_model_tokenizers().get_vocab()
+    config = LogitsConfig(sequence=True)
+
+    for i, sequence in enumerate(sequences):
+        output = model.logits(model.encode(ESMProtein(sequence=sequence)), config)
+        log_probs = torch.log_softmax(output.logits.sequence[0].float(), dim=-1)
+        log_likelihoods = np.array(
+            [float(log_probs[position + 1, vocab[sequence[position]]]) for position in range(len(sequence))],
+            dtype=np.float32,
+        )
+        np.savez(output_dir / f"naturalness_scores_{i}.npz", log_likelihoods=log_likelihoods)
 
 
 @app.function(
@@ -178,8 +214,8 @@ def write_variant_scores(model, sequences: list[str], output_dir: Path) -> None:
 def run(job_id: str, job_name: str | None, params: dict) -> None:
     """Run ESMC over one or more protein sequences and persist the result.
 
-    The mode in the params selects embeddings or variant scores. See ESMCParams
-    and the two writer helpers for what each mode produces.
+    The mode in the params selects which output to produce. See ESMCParams and the
+    writer helpers for what each mode produces.
 
     Args:
         job_id: Unique id identifying the job.
@@ -211,11 +247,15 @@ def run(job_id: str, job_name: str | None, params: dict) -> None:
                 embedding_dim = write_embeddings(model, job_params.sequences, job_params.return_logits, output_dir)
                 metadata["embedding_dim"] = embedding_dim
                 summary = f"Embedded {len(job_params.sequences)} sequence(s), embedding dim {embedding_dim}"
+            elif job_params.mode == "score_naturalness":
+                write_naturalness_scores(model, job_params.sequences, output_dir)
+                metadata["method"] = "per-residue log-likelihood of the observed residue, single forward pass"
+                summary = f"Scored naturalness for {len(job_params.sequences)} sequence(s)"
             else:
-                write_variant_scores(model, job_params.sequences, output_dir)
+                write_substitution_scores(model, job_params.sequences, output_dir)
                 metadata["amino_acids"] = AMINO_ACID_ONE_LETTER
                 metadata["method"] = "masked leave-one-out log-likelihood ratios"
-                summary = f"Scored variants for {len(job_params.sequences)} sequence(s)"
+                summary = f"Scanned substitutions for {len(job_params.sequences)} sequence(s)"
 
             (output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2))
             persist_job_output(job_id, output_dir)

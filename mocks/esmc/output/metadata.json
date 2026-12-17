@@ -1,10 +1,12 @@
 {
   "model": "biohub/esmc-600m-2024-12",
-  "mode": "variant_scores",
+  "mode": "score_naturalness",
   "num_sequences": 1,
+  "sequences": [
+    "MELLKKLLEELKG"
+  ],
   "sequence_lengths": [
     13
   ],
-  "amino_acids": "ACDEFGHIKLMNPQRSTVWY",
-  "method": "masked leave-one-out log-likelihood ratios"
+  "method": "per-residue log-likelihood of the observed residue, single forward pass"
 }
