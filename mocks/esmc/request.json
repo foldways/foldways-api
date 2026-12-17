@@ -1,8 +1,8 @@
 {
   "service": "esmc",
-  "name": "esmc-variant-scores-mock",
+  "name": "esmc-score-naturalness-mock",
   "params": {
     "sequences": ["MELLKKLLEELKG"],
-    "mode": "variant_scores"
+    "mode": "score_naturalness"
   }
 }
