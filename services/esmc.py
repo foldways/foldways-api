@@ -173,18 +173,17 @@ def write_substitution_scores(model, sequences: list[str], output_dir: Path) -> 
 
 
 def write_naturalness_scores(model, sequences: list[str], output_dir: Path) -> None:
-    """Score each sequence's naturalness and write naturalness_scores_{i}.npz.
+    """Score each sequence's naturalness and write naturalness_scores_{i}.json.
 
     Runs one forward pass over the unmasked sequence and reads, at each position,
     the model's log-likelihood of the residue that is actually there. Each file
-    holds a log_likelihoods array of shape [length], one value per residue, where
+    holds a list of those per-residue log-likelihoods in sequence order, where
     higher means the model finds that residue more expected in its context. A
-    consumer aggregates these into a per-sequence score, such as the mean.
+    consumer aggregates them into a per-sequence score, such as the mean.
 
     The tokenizer prepends a BOS token, so sequence position i reads its
     distribution from logits index i + 1.
     """
-    import numpy as np  # pyright: ignore[reportMissingImports]
     import torch  # pyright: ignore[reportMissingImports]
     from esm.sdk.api import ESMProtein, LogitsConfig  # pyright: ignore[reportMissingImports]
     from esm.tokenization import get_esmc_model_tokenizers  # pyright: ignore[reportMissingImports]
@@ -195,11 +194,10 @@ def write_naturalness_scores(model, sequences: list[str], output_dir: Path) -> N
     for i, sequence in enumerate(sequences):
         output = model.logits(model.encode(ESMProtein(sequence=sequence)), config)
         log_probs = torch.log_softmax(output.logits.sequence[0].float(), dim=-1)
-        log_likelihoods = np.array(
-            [float(log_probs[position + 1, vocab[sequence[position]]]) for position in range(len(sequence))],
-            dtype=np.float32,
-        )
-        np.savez(output_dir / f"naturalness_scores_{i}.npz", log_likelihoods=log_likelihoods)
+        log_likelihoods = [
+            float(log_probs[position + 1, vocab[sequence[position]]]) for position in range(len(sequence))
+        ]
+        (output_dir / f"naturalness_scores_{i}.json").write_text(json.dumps(log_likelihoods))
 
 
 @app.function(
