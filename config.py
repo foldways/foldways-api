@@ -41,7 +41,7 @@ SERVICE_REGISTRY: dict[str, RegistryEntry] = {
     "esm3": RegistryEntry(
         "services.esm3", "ESM3Params", "ESM3 generative protein design across sequence and structure."
     ),
-    "boltzgen": RegistryEntry("services.boltzgen", "BoltzGenParams", "BoltzGen de novo protein design."),
+    "boltzgen": RegistryEntry("services.boltzgen", "BoltzGenParams", "BoltzGen protein design and redesign."),
     "proteinmpnn": RegistryEntry(
         "services.proteinmpnn", "ProteinMPNNParams", "ProteinMPNN inverse folding, sequence design for a backbone."
     ),

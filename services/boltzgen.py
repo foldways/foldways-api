@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 import modal
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
@@ -31,31 +31,54 @@ boltzgen_image = (
 )
 
 
-class DesignChain(ServiceModel):
-    id: str = Field(description="Chain id of the designed protein.", examples=["A"])
+class Protein(ServiceModel):
+    id: str = Field(description="Chain id of the protein.", examples=["A"])
     sequence: str = Field(
-        description="Designed length as a range like `80..140`, a fixed count, or an amino-acid sequence to redesign.",
+        description="The chain to design. Give the number of residues to generate, or a range like 80..140 "
+        "for a variable length. Any amino-acid letters you include are kept fixed.",
         examples=["80..140"],
     )
 
 
-class Target(ServiceModel):
-    """A target structure the design is generated against, given as inline mmCIF."""
+class Chain(ServiceModel):
+    id: str = Field(description="Chain id in the structure.", examples=["A"])
+    res_index: str | None = Field(
+        default=None,
+        description="The residues to act on, as comma-separated positions and ranges such as 20..27 or "
+        "..4,20..27. Omit to cover the whole chain.",
+        examples=["..4,20..27"],
+    )
 
-    cif: str = Field(description="Inline mmCIF content of the target (the file's text, not a path).")
-    chain_ids: list[str] = Field(description="Chain ids in the mmCIF to include as the target.", examples=[["A"]])
+
+class File(ServiceModel):
+    """A loaded structure, given as inline mmCIF rather than a path."""
+
+    cif: str = Field(description="Inline mmCIF content of the structure (the file's text, not a path).")
+    include: list[Chain] | None = Field(default=None, description="Chains to include. Omit to include all.")
+    design: list[Chain] | None = Field(default=None, description="Chains and residues to redesign in place.")
+
+
+class Entity(ServiceModel):
+    """A design-spec entity, either a protein chain or a loaded structure."""
+
+    protein: Protein | None = Field(default=None, description="A protein chain.")
+    file: File | None = Field(default=None, description="A loaded structure.")
+
+    @model_validator(mode="after")
+    def check_one_kind(self) -> "Entity":
+        if (self.protein is None) == (self.file is None):
+            raise ValueError("An entity must set exactly one of protein or file.")
+        return self
 
 
 class BoltzGenParams(ServiceModel):
-    """Parameters for de novo protein design with BoltzGen.
+    """Parameters for protein design with BoltzGen.
 
-    Generates `num_designs` candidates, then filters to a diverse `budget`. A
-    target may be supplied to design against a binding partner. In practice
-    `num_designs` is large (thousands), so the default here is modest.
+    Generates `num_designs` candidates, then filters to a diverse `budget`. In
+    practice `num_designs` is large (thousands), so the default here is modest.
     """
 
-    design: DesignChain = Field(description="The protein chain to design.")
-    target: Target | None = Field(default=None, description="Optional target structure to design against.")
+    entities: list[Entity] = Field(min_length=1, description="The design-spec entities.")
     protocol: Literal[
         "protein-anything",
         "peptide-anything",
@@ -70,15 +93,22 @@ class BoltzGenParams(ServiceModel):
 def build_design_spec(params: BoltzGenParams, tmpdir: Path) -> dict:
     """Render the request into a BoltzGen design-spec dict.
 
-    A target is written to a temp mmCIF file and referenced by path, since BoltzGen
-    reads targets from disk.
+    Each file entity's inline mmCIF is written to a temp file and referenced by
+    path, since BoltzGen reads structures from disk.
     """
-    entities: list[dict] = [{"protein": {"id": params.design.id, "sequence": params.design.sequence}}]
-    if params.target is not None:
-        target_path = tmpdir / "target.cif"
-        target_path.write_text(params.target.cif)
-        include = [{"chain": {"id": chain_id}} for chain_id in params.target.chain_ids]
-        entities.append({"file": {"path": str(target_path), "include": include}})
+    entities: list[dict] = []
+    for index, entity in enumerate(params.entities):
+        if entity.protein is not None:
+            entities.append({"protein": entity.protein.model_dump(exclude_none=True)})
+        elif entity.file is not None:
+            file_path = tmpdir / f"structure_{index}.cif"
+            file_path.write_text(entity.file.cif)
+            spec: dict = {"path": str(file_path)}
+            if entity.file.include:
+                spec["include"] = [{"chain": chain.model_dump(exclude_none=True)} for chain in entity.file.include]
+            if entity.file.design:
+                spec["design"] = [{"chain": chain.model_dump(exclude_none=True)} for chain in entity.file.design]
+            entities.append({"file": spec})
     return {"entities": entities}
 
 

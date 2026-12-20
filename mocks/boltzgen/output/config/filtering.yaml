@@ -12,7 +12,7 @@ random_state: 0
 metrics_override: null
 num_liability_plots: 0
 plot_seq_logos: false
-design_dir: /tmp/tmp4ewy7vxm/output/intermediate_designs_inverse_folded
-outdir: /tmp/tmp4ewy7vxm/output
+design_dir: /tmp/tmpigquacw3/output/intermediate_designs_inverse_folded
+outdir: /tmp/tmpigquacw3/output
 filter_designfolding: true
 filter_biased: true

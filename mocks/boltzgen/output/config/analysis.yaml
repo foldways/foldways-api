@@ -1,6 +1,6 @@
 _target_: boltzgen.task.analyze.analyze.Analyze
 name: analyze
-design_dir: /tmp/tmp4ewy7vxm/output/intermediate_designs_inverse_folded
+design_dir: /tmp/tmpigquacw3/output/intermediate_designs_inverse_folded
 debug: false
 num_processes: 32
 affinity_metrics: false
@@ -41,7 +41,7 @@ data:
     suffix_native: _native.cif
     samples_per_target: 1000000000000000
     num_targets: 10000000000000
-    moldir: /__modal/volumes/vo-FGKsP7tWxSk4wwEPDMOsEE/boltzgen_cache/datasets--boltzgen--inference-data/snapshots/c3d36fd276e9caf098c75d4113c6d5eb320b1a4c/mols.zip
+    moldir: /__modal/volumes/vo-tKrZJplM3Ed2kFsXlKELmW/boltzgen_cache/datasets--boltzgen--inference-data/snapshots/c3d36fd276e9caf098c75d4113c6d5eb320b1a4c/mols.zip
     batch_size: 1
     num_workers: 4
     pin_memory: true

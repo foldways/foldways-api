@@ -59,7 +59,10 @@ class ProteinMPNNParams(ServiceModel):
         default=1, ge=1, le=100, description="Number of design passes. Total sequences is this times batch_size."
     )
     batch_size: int = Field(
-        default=1, ge=1, description="Sequences decoded in parallel per pass. Higher uses more GPU memory."
+        default=1,
+        ge=1,
+        description="How many sequences to decode in one pass. Leave this at 1. Raise it only to make a large "
+        "run faster when the GPU has spare memory. It changes how many run in parallel, not the designs themselves.",
     )
     temperature: float = Field(
         default=0.1, gt=0, le=1.0, description="Sampling temperature. Higher gives more diversity."
@@ -121,7 +124,7 @@ class ProteinMPNNParams(ServiceModel):
         default=False, description="Also save per-design statistics such as scores and probabilities."
     )
     parse_atoms_with_zero_occupancy: bool = Field(
-        default=False, description="Parse atoms with zero occupancy in the input PDB rather than dropping them."
+        default=False, description="Parse atoms with zero occupancy in the input structure rather than dropping them."
     )
     zero_indexed: bool = Field(default=False, description="Number the output PDB starting from 0 rather than 1.")
 

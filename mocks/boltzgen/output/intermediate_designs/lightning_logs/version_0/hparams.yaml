@@ -153,7 +153,7 @@ checkpoints:
   checkpoint_list:
   - checkpoint:
       num_samples: 0.5
-      path: /__modal/volumes/vo-FGKsP7tWxSk4wwEPDMOsEE/boltzgen_cache/models--boltzgen--boltzgen-1/snapshots/c1be29e1f82ffcc72264f64b993c43fb4e0d17f0/boltzgen1_adherence.ckpt
+      path: /__modal/volumes/vo-tKrZJplM3Ed2kFsXlKELmW/boltzgen_cache/models--boltzgen--boltzgen-1/snapshots/c1be29e1f82ffcc72264f64b993c43fb4e0d17f0/boltzgen1_adherence.ckpt
 step_scale_schedule:
 - step_scale: 1.8
   period: 0.25
