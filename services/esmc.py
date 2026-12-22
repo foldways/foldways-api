@@ -14,6 +14,7 @@ from config import ESMC_GPU, ESMC_MAX_CONTAINERS, ESMC_SCALEDOWN_WINDOW, ESMC_TI
 from constants import (
     AMINO_ACID_ONE_LETTER,
     ESMC_600M_WEIGHTS_REPO,
+    ESMC_600M_WEIGHTS_REVISION,
     ESMC_SPEC,
     PYDANTIC_SPEC,
     PYTHON_3_12,
@@ -76,35 +77,18 @@ class ESMCParams(ServiceModel):
 
 
 def load_esmc_model():
-    """Load ESMC 600M from the weights staged on the volume.
-
-    esm's ESMC_600M_202412 loads with load_torch_model, which looks for a
-    safetensors checkpoint at the snapshot root. The weights repo instead ships a
-    single .pth under data/weights, so this constructs the model the way that
-    loader does and reads the .pth directly, as esm's own ESM3 loaders do. The
-    architecture arguments and the bfloat16 cast mirror ESMC_600M_202412.
-    """
+    """Load ESMC 600M from the weights staged on the volume."""
     import torch  # pyright: ignore[reportMissingImports]
-    from accelerate import init_empty_weights  # pyright: ignore[reportMissingImports]
-    from esm.models.esmc import ESMC  # pyright: ignore[reportMissingImports]
-    from esm.tokenization import get_esmc_model_tokenizers  # pyright: ignore[reportMissingImports]
-    from huggingface_hub import snapshot_download  # pyright: ignore[reportMissingImports]
+    from esm.models.esmc import ESMC, EsmcForMaskedLM  # pyright: ignore[reportMissingImports]
 
-    snapshot = Path(snapshot_download(repo_id=ESMC_600M_WEIGHTS_REPO))
-    weights = snapshot / "data" / "weights" / "esmc_600m_2024_12_v0.pth"
-    with init_empty_weights():
-        model = ESMC(
-            d_model=1152,
-            n_heads=18,
-            n_layers=36,
-            tokenizer=get_esmc_model_tokenizers(),
-            use_flash_attn=False,
-        ).eval()
-    state_dict = torch.load(weights, map_location="cpu", weights_only=False)
-    result = model.load_state_dict(state_dict, strict=False, assign=True)
-    if result.missing_keys or result.unexpected_keys:
-        logger.warning(f"ESMC load: {len(result.missing_keys)} missing, {len(result.unexpected_keys)} unexpected keys")
-    return model.to("cuda").to(torch.bfloat16)
+    model = EsmcForMaskedLM.from_pretrained(
+        ESMC_600M_WEIGHTS_REPO,
+        revision=ESMC_600M_WEIGHTS_REVISION,
+        device="cuda",
+        dtype=torch.bfloat16,
+        attn_implementation="sdpa",
+    )
+    return ESMC(model=model).eval()
 
 
 def write_embeddings(model, sequences: list[str], return_logits: bool, output_dir: Path) -> int:

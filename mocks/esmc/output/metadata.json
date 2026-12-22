@@ -1,5 +1,5 @@
 {
-  "model": "biohub/esmc-600m-2024-12",
+  "model": "biohub/ESMC-600M",
   "mode": "score_naturalness",
   "num_sequences": 1,
   "sequences": [
