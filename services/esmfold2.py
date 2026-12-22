@@ -11,8 +11,9 @@ from common.models import ServiceModel
 from common.utils import format_run_log, mark_job_complete, mark_job_failed, persist_job_output
 from config import ESMFOLD2_GPU, ESMFOLD2_MAX_CONTAINERS, ESMFOLD2_SCALEDOWN_WINDOW, ESMFOLD2_TIMEOUT
 from constants import (
-    ESMC_SPEC,
+    ESMFOLD2_ESM_SPEC,
     ESMFOLD2_WEIGHTS_REPO,
+    ESMFOLD2_WEIGHTS_REVISION,
     PYDANTIC_SPEC,
     PYTHON_3_12,
     SERVICE_SOURCES,
@@ -27,7 +28,7 @@ logger = logging.getLogger(__name__)
 esmfold2_image = (
     modal.Image.debian_slim(python_version=PYTHON_3_12)
     .apt_install("git")
-    .uv_pip_install(ESMC_SPEC, PYDANTIC_SPEC)
+    .uv_pip_install(ESMFOLD2_ESM_SPEC, PYDANTIC_SPEC)
     .env({"HF_HUB_CACHE": VOLUME_ESMFOLD2_CACHE})
     .add_local_python_source(*SERVICE_SOURCES)
 )
@@ -152,8 +153,7 @@ def run(job_id: str, job_name: str | None, params: dict) -> None:
         params: An ESMFold2Params dump, revalidated here so the container never
             trusts the payload it was handed.
     """
-    from esm.models.esmfold2 import ESMFold2InputBuilder  # pyright: ignore[reportMissingImports]
-    from transformers.models.esmfold2.modeling_esmfold2 import ESMFold2Model  # pyright: ignore[reportMissingImports]
+    from esm.models.esmfold2 import ESMFold2InputBuilder, EsmFold2Model  # pyright: ignore[reportMissingImports]
 
     logger.info(f"Starting esmfold2 prediction: job={job_id}")
     started_at = datetime.now(UTC)
@@ -161,7 +161,9 @@ def run(job_id: str, job_name: str | None, params: dict) -> None:
 
     try:
         job_params = ESMFold2Params.model_validate(params)
-        model = ESMFold2Model.from_pretrained(ESMFOLD2_WEIGHTS_REPO).cuda().eval()
+        model = EsmFold2Model.from_pretrained(
+            ESMFOLD2_WEIGHTS_REPO, revision=ESMFOLD2_WEIGHTS_REVISION, device="cuda"
+        ).eval()
         structure_input = build_structure_input(job_params.sequences)
 
         result = ESMFold2InputBuilder().fold(
@@ -193,11 +195,11 @@ def run(job_id: str, job_name: str | None, params: dict) -> None:
             persist_job_output(job_id, output_dir)
 
         summary = f"Predicted {len(results)} structure(s) for {len(job_params.sequences)} entities"
-        log = format_run_log(job_id, job_name, "esmfold2", ESMC_SPEC, "", summary, stderr, started_at)
+        log = format_run_log(job_id, job_name, "esmfold2", ESMFOLD2_ESM_SPEC, "", summary, stderr, started_at)
         mark_job_complete(job_id, log)
         logger.info(f"Done: job={job_id}")
     except Exception as e:
         logger.error(f"Failed: job={job_id}: {e}")
-        log = format_run_log(job_id, job_name, "esmfold2", ESMC_SPEC, "", str(e), stderr, started_at)
+        log = format_run_log(job_id, job_name, "esmfold2", ESMFOLD2_ESM_SPEC, "", str(e), stderr, started_at)
         mark_job_failed(job_id, log)
         raise
