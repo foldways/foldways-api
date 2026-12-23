@@ -103,6 +103,11 @@ SERVICE_REGISTRY: dict[str, RegistryEntry] = {
         "OpenDDEParams",
         "OpenDDE all-atom structure prediction, with distance and epitope constraints.",
     ),
+    "protein_properties": RegistryEntry(
+        "services.protein_properties",
+        "ProteinPropertiesParams",
+        "Physicochemical and liability properties for a protein, aggregated over its one or more sequences.",
+    ),
 }
 
 
@@ -145,7 +150,7 @@ def get_enabled_services() -> list[str]:
 class ServiceCompute:
     """Compute settings for one service."""
 
-    gpu: str
+    gpu: str | None  # None runs the service on CPU
     timeout: int
     max_containers: int = MAX_CONTAINERS
     scaledown_window: int = MINUTES_1
@@ -170,6 +175,7 @@ SERVICE_DEFAULTS: dict[str, ServiceCompute] = {
     "protenix": ServiceCompute(GPU_H100, MINUTES_30),
     "bioemu2": ServiceCompute(GPU_H100, MINUTES_30),
     "opendde": ServiceCompute(GPU_H100, MINUTES_30),
+    "protein_properties": ServiceCompute(None, MINUTES_10),  # CPU-only
 }
 
 
@@ -190,6 +196,11 @@ ESMC_GPU = get_service_compute("esmc").gpu
 ESMC_TIMEOUT = get_service_compute("esmc").timeout
 ESMC_MAX_CONTAINERS = get_service_compute("esmc").max_containers
 ESMC_SCALEDOWN_WINDOW = get_service_compute("esmc").scaledown_window
+
+PROTEIN_PROPERTIES_GPU = get_service_compute("protein_properties").gpu
+PROTEIN_PROPERTIES_TIMEOUT = get_service_compute("protein_properties").timeout
+PROTEIN_PROPERTIES_MAX_CONTAINERS = get_service_compute("protein_properties").max_containers
+PROTEIN_PROPERTIES_SCALEDOWN_WINDOW = get_service_compute("protein_properties").scaledown_window
 
 ESMFOLD2_GPU = get_service_compute("esmfold2").gpu
 ESMFOLD2_TIMEOUT = get_service_compute("esmfold2").timeout

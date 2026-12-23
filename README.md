@@ -101,26 +101,27 @@ storing large MSA files in the Modal volume.
 Pass the name as `service` in a job or batch request, or as the path in
 `GET /services/{name}`.
 
-| Service       | Name            | Codebase                                                                  | Type                 |
-| ------------- | --------------- | ------------------------------------------------------------------------- | -------------------- |
-| Boltz-2       | `boltz2`        | [jwohlwend/boltz](https://github.com/jwohlwend/boltz)                     | Structure prediction |
-| Chai          | `chai`          | [chaidiscovery/chai-lab](https://github.com/chaidiscovery/chai-lab)       | Structure prediction |
-| ESMFold2      | `esmfold2`      | [Biohub/esm](https://github.com/Biohub/esm)                               | Structure prediction |
-| ImmuneBuilder | `immunebuilder` | [oxpig/ImmuneBuilder](https://github.com/oxpig/ImmuneBuilder)             | Structure prediction |
-| IntelliFold   | `intellifold`   | [IntelliGen-AI/IntelliFold](https://github.com/IntelliGen-AI/IntelliFold) | Structure prediction |
-| OpenDDE       | `opendde`       | [aurekaresearch/OpenDDE](https://github.com/aurekaresearch/OpenDDE)       | Structure prediction |
-| Protenix      | `protenix`      | [bytedance/Protenix](https://github.com/bytedance/Protenix)               | Structure prediction |
-| BioEmu2       | `bioemu2`       | [microsoft/bioemu2](https://github.com/microsoft/bioemu2)                 | Ensemble sampling    |
-| BindCraft     | `bindcraft`     | [martinpacesa/BindCraft](https://github.com/martinpacesa/BindCraft)       | De novo design       |
-| BindCraft2    | `bindcraft2`    | [PacesaLab/BindCraft2](https://github.com/PacesaLab/BindCraft2)           | De novo design       |
-| BoltzGen      | `boltzgen`      | [HannesStark/boltzgen](https://github.com/HannesStark/boltzgen)           | De novo design       |
-| ESM3          | `esm3`          | [Biohub/esm](https://github.com/Biohub/esm)                               | De novo design       |
-| ThermoMPNN    | `thermompnn`    | [Kuhlman-Lab/ThermoMPNN](https://github.com/Kuhlman-Lab/ThermoMPNN)       | Scoring              |
-| VESM          | `vesm`          | [ntranoslab/vesm](https://github.com/ntranoslab/vesm)                     | Scoring              |
-| ESMC          | `esmc`          | [Biohub/esm](https://github.com/Biohub/esm)                               | Scoring, Embedding   |
-| LigandMPNN    | `ligandmpnn`    | [dauparas/LigandMPNN](https://github.com/dauparas/LigandMPNN)             | Sequence design      |
-| ProteinMPNN   | `proteinmpnn`   | [dauparas/LigandMPNN](https://github.com/dauparas/LigandMPNN)             | Sequence design      |
-| SolubleMPNN   | `solublempnn`   | [dauparas/LigandMPNN](https://github.com/dauparas/LigandMPNN)             | Sequence design      |
+| Service            | Name                 | Codebase                                                                  | Type                 |
+| ------------------ | -------------------- | ------------------------------------------------------------------------- | -------------------- |
+| Boltz-2            | `boltz2`             | [jwohlwend/boltz](https://github.com/jwohlwend/boltz)                     | Structure prediction |
+| Chai               | `chai`               | [chaidiscovery/chai-lab](https://github.com/chaidiscovery/chai-lab)       | Structure prediction |
+| ESMFold2           | `esmfold2`           | [Biohub/esm](https://github.com/Biohub/esm)                               | Structure prediction |
+| ImmuneBuilder      | `immunebuilder`      | [oxpig/ImmuneBuilder](https://github.com/oxpig/ImmuneBuilder)             | Structure prediction |
+| IntelliFold        | `intellifold`        | [IntelliGen-AI/IntelliFold](https://github.com/IntelliGen-AI/IntelliFold) | Structure prediction |
+| OpenDDE            | `opendde`            | [aurekaresearch/OpenDDE](https://github.com/aurekaresearch/OpenDDE)       | Structure prediction |
+| Protenix           | `protenix`           | [bytedance/Protenix](https://github.com/bytedance/Protenix)               | Structure prediction |
+| BioEmu2            | `bioemu2`            | [microsoft/bioemu2](https://github.com/microsoft/bioemu2)                 | Ensemble sampling    |
+| BindCraft          | `bindcraft`          | [martinpacesa/BindCraft](https://github.com/martinpacesa/BindCraft)       | De novo design       |
+| BindCraft2         | `bindcraft2`         | [PacesaLab/BindCraft2](https://github.com/PacesaLab/BindCraft2)           | De novo design       |
+| BoltzGen           | `boltzgen`           | [HannesStark/boltzgen](https://github.com/HannesStark/boltzgen)           | De novo design       |
+| ESM3               | `esm3`               | [Biohub/esm](https://github.com/Biohub/esm)                               | De novo design       |
+| ThermoMPNN         | `thermompnn`         | [Kuhlman-Lab/ThermoMPNN](https://github.com/Kuhlman-Lab/ThermoMPNN)       | Scoring              |
+| VESM               | `vesm`               | [ntranoslab/vesm](https://github.com/ntranoslab/vesm)                     | Scoring              |
+| ESMC               | `esmc`               | [Biohub/esm](https://github.com/Biohub/esm)                               | Scoring, Embedding   |
+| Protein Properties | `protein_properties` |                                                                           | Scoring              |
+| LigandMPNN         | `ligandmpnn`         | [dauparas/LigandMPNN](https://github.com/dauparas/LigandMPNN)             | Sequence design      |
+| ProteinMPNN        | `proteinmpnn`        | [dauparas/LigandMPNN](https://github.com/dauparas/LigandMPNN)             | Sequence design      |
+| SolubleMPNN        | `solublempnn`        | [dauparas/LigandMPNN](https://github.com/dauparas/LigandMPNN)             | Sequence design      |
 
 ### Planned
 
