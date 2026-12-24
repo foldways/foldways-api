@@ -20,6 +20,7 @@ dev = [
     "ruff>=0.15.22,<1.0.0",
     "httpx2>=2.7.0,<3.0.0",
     "numpy>=2.0.0,<3.0.0",
+    "biopython==1.89",  # matches the protein_properties image, so its tests run
 ]
 
 [tool.uv]
