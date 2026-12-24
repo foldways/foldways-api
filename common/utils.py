@@ -14,6 +14,7 @@ from pydantic.fields import ComputedFieldInfo, FieldInfo
 
 from common.registries import BatchState, JobRecord, JobState
 from constants import (
+    AMINO_ACID_ONE_LETTER,
     JOB_COMPLETE_MARKER,
     JOB_ERROR_MARKER,
     MOCK_OUTPUT_DIR,
@@ -318,6 +319,19 @@ def build_shared_args(params: LigandMpnnDesignParams, tmpdir: Path, checkpoint_p
             args += ["--repack_everything", "1"]
 
     return args
+
+
+def validate_protein_sequence(sequence: str) -> None:
+    """Reject an empty protein sequence or one with non-standard amino-acid codes.
+
+    Args:
+        sequence: A protein sequence in one-letter codes.
+    """
+    if not sequence:
+        raise ValueError("sequence must not be empty")
+    invalid = sorted(set(sequence) - set(AMINO_ACID_ONE_LETTER))
+    if invalid:
+        raise ValueError(f"sequence has non-standard amino-acid codes: {', '.join(invalid)}")
 
 
 def generate_field_title(field_name: str, field_info: FieldInfo | ComputedFieldInfo) -> str:
