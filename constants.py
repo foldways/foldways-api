@@ -34,6 +34,7 @@ VOLUME_IMMUNEBUILDER_CACHE = f"{VOLUME_ROOT}/immunebuilder_cache"
 VOLUME_PROTENIX_CACHE = f"{VOLUME_ROOT}/protenix_cache"
 VOLUME_BIOEMU2_CACHE = f"{VOLUME_ROOT}/bioemu2_cache"
 VOLUME_OPENDDE_CACHE = f"{VOLUME_ROOT}/opendde_cache"
+VOLUME_PROMERA2_CACHE = f"{VOLUME_ROOT}/promera2_cache"
 
 # Modal job config
 JOB_COMPLETE_MARKER = "job.log"
@@ -87,7 +88,6 @@ TERM_DISPLAY_NAMES = {
     "aa": "AA",
     "ccd": "CCD",
     "cif": "CIF",
-    "ddg": "ΔΔG",
     "diffn": "diffusion",
     "dna": "DNA",
     "dtype": "data type",
@@ -301,6 +301,34 @@ OPENDDE_DEFAULT_MODEL = "opendde_v2"
 OPENDDE_JOB_NAME = "prediction"
 OPENDDE_MAX_CONSTRAINT_DISTANCE = 32.0
 OPENDDE_GUIDANCE_MIN_STEPS = 100
+
+# Promera-2
+PROMERA2_REPO = "https://github.com/DivergenceLabs/promera2"
+PROMERA2_COMMIT = "7fecf765503c79498aa2259f65cb3393f199bb66"
+PROMERA2_DIR = "/opt/promera2"
+PROMERA2_PYTHON = f"{PROMERA2_DIR}/.venv/bin/python"
+PROMERA2_SPEC = f"promera2@{PROMERA2_COMMIT}"
+PROMERA2_CUDA_IMAGE = "nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04"
+PROMERA2_UV_SPEC = "uv==0.12.9"
+PROMERA2_WEIGHTS_REPO = "bjing-div/promera-2"
+PROMERA2_WEIGHTS_REVISION = "466103003c81702aace55c05d9e51c293c39f88e"
+PROMERA2_WEIGHTS_DIR = f"{VOLUME_PROMERA2_CACHE}/weights"
+PROMERA2_ESMC_REPO = "biohub/ESMC-6B"
+PROMERA2_ESMC_REVISION = "af1602ba7406f521b11bf8f81d52af378cde09e4"
+PROMERA2_ESMC_ALLOW_PATTERNS = (
+    "config.json",
+    "tokenizer*.json",
+    "special_tokens_map.json",
+    "*.safetensors",
+    "*.safetensors.index.json",
+    "LICENSE*",
+    "*.md",
+)
+PROMERA2_ESMC_DIR = f"{VOLUME_PROMERA2_CACHE}/esmc/esmc_6b"
+PROMERA2_TINYPROT_CACHE = f"{VOLUME_PROMERA2_CACHE}/tinyprot"
+PROMERA2_TINYPROT_REVISION = "081eca7cdee678606dfeb380dab27157d345fa81"
+PROMERA2_TINYPROT_URL = f"https://huggingface.co/datasets/bjing-mit/tinyprot/resolve/{PROMERA2_TINYPROT_REVISION}"
+PROMERA2_TINYPROT_FILES = ("ccd.lmdb/data.mdb", "taxonomy.lmdb/data.mdb")
 
 # BindCraft
 BINDCRAFT_REPO = "https://github.com/martinpacesa/BindCraft.git"

@@ -103,6 +103,11 @@ SERVICE_REGISTRY: dict[str, RegistryEntry] = {
         "OpenDDEParams",
         "OpenDDE all-atom structure prediction, with distance and epitope constraints.",
     ),
+    "promera2": RegistryEntry(
+        "services.promera2",
+        "Promera2Params",
+        "Promera-2 biomolecular co-folding and VHH nanobody design.",
+    ),
     "protein_properties": RegistryEntry(
         "services.protein_properties",
         "ProteinPropertiesParams",
@@ -175,6 +180,7 @@ SERVICE_DEFAULTS: dict[str, ServiceCompute] = {
     "protenix": ServiceCompute(GPU_H100, MINUTES_30),
     "bioemu2": ServiceCompute(GPU_H100, MINUTES_30),
     "opendde": ServiceCompute(GPU_H100, MINUTES_30),
+    "promera2": ServiceCompute(GPU_H100, HOURS_6),
     "protein_properties": ServiceCompute(None, MINUTES_10),  # CPU-only
 }
 
@@ -281,3 +287,8 @@ OPENDDE_GPU = get_service_compute("opendde").gpu
 OPENDDE_TIMEOUT = get_service_compute("opendde").timeout
 OPENDDE_MAX_CONTAINERS = get_service_compute("opendde").max_containers
 OPENDDE_SCALEDOWN_WINDOW = get_service_compute("opendde").scaledown_window
+
+PROMERA2_GPU = get_service_compute("promera2").gpu
+PROMERA2_TIMEOUT = get_service_compute("promera2").timeout
+PROMERA2_MAX_CONTAINERS = get_service_compute("promera2").max_containers
+PROMERA2_SCALEDOWN_WINDOW = get_service_compute("promera2").scaledown_window

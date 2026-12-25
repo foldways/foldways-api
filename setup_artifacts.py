@@ -48,6 +48,16 @@ from constants import (
     OPENDDE_CACHE_FILES,
     OPENDDE_CHECKPOINTS,
     OPENDDE_DOWNLOAD_URL,
+    PROMERA2_ESMC_ALLOW_PATTERNS,
+    PROMERA2_ESMC_DIR,
+    PROMERA2_ESMC_REPO,
+    PROMERA2_ESMC_REVISION,
+    PROMERA2_TINYPROT_CACHE,
+    PROMERA2_TINYPROT_FILES,
+    PROMERA2_TINYPROT_URL,
+    PROMERA2_WEIGHTS_DIR,
+    PROMERA2_WEIGHTS_REPO,
+    PROMERA2_WEIGHTS_REVISION,
     PROTEINMPNN_CHECKPOINTS,
     PROTEINMPNN_WEIGHTS_URL,
     PROTENIX_CACHE_FILES,
@@ -71,6 +81,7 @@ from constants import (
     VOLUME_MOCKS_DIR,
     VOLUME_MOCKS_SUBDIR,
     VOLUME_OPENDDE_CACHE,
+    VOLUME_PROMERA2_CACHE,
     VOLUME_PROTEINMPNN_CACHE,
     VOLUME_PROTENIX_CACHE,
     VOLUME_ROOT,
@@ -436,6 +447,35 @@ def download_opendde_weights():
     logger.info(f"OpenDDE weights ready on Modal at {VOLUME_OPENDDE_CACHE}")
 
 
+@app.function(image=download_image, volumes={VOLUME_ROOT: volume}, timeout=MINUTES_60)
+def download_promera2_weights():
+    """Pre-stage Promera-2 model weights, the ESM-C 6B backbone, and the tinyprot cache."""
+    import urllib.request
+
+    from huggingface_hub import snapshot_download  # pyright: ignore[reportMissingImports]
+
+    volume.reload()
+    logger.info(f"Downloading Promera-2 weights: {PROMERA2_WEIGHTS_REPO}@{PROMERA2_WEIGHTS_REVISION}")
+    snapshot_download(repo_id=PROMERA2_WEIGHTS_REPO, revision=PROMERA2_WEIGHTS_REVISION, local_dir=PROMERA2_WEIGHTS_DIR)
+
+    logger.info(f"Downloading ESM-C 6B weights: {PROMERA2_ESMC_REPO}@{PROMERA2_ESMC_REVISION}")
+    snapshot_download(
+        repo_id=PROMERA2_ESMC_REPO,
+        revision=PROMERA2_ESMC_REVISION,
+        local_dir=PROMERA2_ESMC_DIR,
+        allow_patterns=list(PROMERA2_ESMC_ALLOW_PATTERNS),
+    )
+
+    cache_path = Path(PROMERA2_TINYPROT_CACHE)
+    for name in PROMERA2_TINYPROT_FILES:
+        dest = cache_path / name
+        logger.info(f"Downloading tinyprot cache: {name}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(f"{PROMERA2_TINYPROT_URL}/{name}", dest)
+    volume.commit()
+    logger.info(f"Promera-2 assets ready on Modal at {VOLUME_PROMERA2_CACHE}")
+
+
 def upload_mocks():
     """Copy the local mock fixtures onto the volume for mock job submissions."""
     logger.info("Uploading mock fixtures...")
@@ -462,6 +502,7 @@ DOWNLOADERS = {
     "protenix": download_protenix_weights,
     "bioemu2": download_bioemu2_weights,
     "opendde": download_opendde_weights,
+    "promera2": download_promera2_weights,
 }
 
 

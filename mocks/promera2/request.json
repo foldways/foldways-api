@@ -1,0 +1,16 @@
+{
+  "service": "promera2",
+  "name": "promera2-mock",
+  "params": {
+    "mode": "design",
+    "design": {
+      "target": {
+        "A": {
+          "type": "protein",
+          "sequence": "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL"
+        }
+      },
+      "num_designs": 2
+    }
+  }
+}

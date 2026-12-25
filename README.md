@@ -115,6 +115,7 @@ Pass the name as `service` in a job or batch request, or as the path in
 | BindCraft2         | `bindcraft2`         | [PacesaLab/BindCraft2](https://github.com/PacesaLab/BindCraft2)           | De novo design       |
 | BoltzGen           | `boltzgen`           | [HannesStark/boltzgen](https://github.com/HannesStark/boltzgen)           | De novo design       |
 | ESM3               | `esm3`               | [Biohub/esm](https://github.com/Biohub/esm)                               | De novo design       |
+| Promera-2          | `promera2`           | [DivergenceLabs/promera2](https://github.com/DivergenceLabs/promera2)     | De novo design, Structure prediction |
 | ThermoMPNN         | `thermompnn`         | [Kuhlman-Lab/ThermoMPNN](https://github.com/Kuhlman-Lab/ThermoMPNN)       | Scoring              |
 | VESM               | `vesm`               | [ntranoslab/vesm](https://github.com/ntranoslab/vesm)                     | Scoring              |
 | ESMC               | `esmc`               | [Biohub/esm](https://github.com/Biohub/esm)                               | Scoring, Embedding   |
@@ -140,7 +141,6 @@ Pass the name as `service` in a job or batch request, or as the path in
 | BioPhi          | [Merck/BioPhi](https://github.com/Merck/BioPhi)                                               | Sequence design  |
 | Humatch         | [oxpig/Humatch](https://github.com/oxpig/Humatch)                                             | Sequence design  |
 | HyperMPNN       | [meilerlab/HyperMPNN](https://github.com/meilerlab/HyperMPNN)                                 | Sequence design  |
-| Promera-2       | [DivergenceLabs/promera2](https://github.com/DivergenceLabs/promera2)                         | Sequence design  |
 | Lacuna          | [mooreneural/lacuna](https://github.com/mooreneural/lacuna)                                   | Pocket detection |
 | SO3LR           | [general-molecular-simulations/so3lr](https://github.com/general-molecular-simulations/so3lr) | Simulation       |
 
