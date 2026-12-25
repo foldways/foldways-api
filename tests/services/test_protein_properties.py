@@ -25,8 +25,8 @@ def test_calculate_liabilities():
         "isomerization_sites": 0,
         "nglyc_sequons": 1,
         "protease_sites": 1,
-        "oxidation_met_sites": 1,
-        "oxidation_trp_sites": 1,
+        "methionine_oxidation_sites": 1,
+        "tryptophan_oxidation_sites": 1,
     }
 
 

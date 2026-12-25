@@ -64,23 +64,23 @@ class BaseProperties(BaseModel):
 
     # Physicochemical
     molecular_weight: float
-    molecular_weight_monoisotopic: float
+    monoisotopic_mass: float
     isoelectric_point: float
-    net_charge_ph7_4: float  # net charge at physiological pH 7.4
-    kyte_doolittle_avg_hydropathy: float
+    net_charge: float  # net charge at physiological pH 7.4
+    gravy: float  # grand average of hydropathy, Kyte-Doolittle
     instability_index: float
     aliphatic_index: float
     boman_index: float
-    extinction_coeff_reduced: int
-    aa_frac_charged: float
-    aa_frac_aromatic: float
-    aa_frac_hydrophobic: float
+    reduced_extinction_coefficient: int
+    charged_fraction: float
+    aromatic_fraction: float
+    hydrophobic_fraction: float
 
     # Chemical liabilities
     deamidation_sites: int  # N[GS]
     isomerization_sites: int  # D[GSTH]
-    oxidation_met_sites: int  # M
-    oxidation_trp_sites: int  # W
+    methionine_oxidation_sites: int  # M
+    tryptophan_oxidation_sites: int  # W
     nglyc_sequons: int  # N[^P][ST]
     protease_sites: int  # a small motif set
     cysteine_count: int
@@ -117,8 +117,8 @@ def calculate_liabilities(seq: str) -> dict:
         "protease_sites": r"DP",
     }
     counts = {name: len(re.findall(rf"(?=({pattern}))", seq)) for name, pattern in motifs.items()}
-    counts["oxidation_met_sites"] = seq.count("M")
-    counts["oxidation_trp_sites"] = seq.count("W")
+    counts["methionine_oxidation_sites"] = seq.count("M")
+    counts["tryptophan_oxidation_sites"] = seq.count("W")
     return counts
 
 
@@ -138,17 +138,17 @@ def score_sequence(seq: str) -> SequenceProperties:
     return SequenceProperties(
         length=len(seq),
         molecular_weight=analysis.molecular_weight(),
-        molecular_weight_monoisotopic=mono.molecular_weight(),
+        monoisotopic_mass=mono.molecular_weight(),
         isoelectric_point=analysis.isoelectric_point(),
-        net_charge_ph7_4=analysis.charge_at_pH(7.4),
-        kyte_doolittle_avg_hydropathy=analysis.gravy(),
+        net_charge=analysis.charge_at_pH(7.4),
+        gravy=analysis.gravy(),
         instability_index=analysis.instability_index(),
         aliphatic_index=calculate_aliphatic_index(seq),
         boman_index=calculate_boman_index(seq),
-        extinction_coeff_reduced=int(analysis.molar_extinction_coefficient()[0]),
-        aa_frac_charged=sum(percent[a] for a in charged_aa) / 100,
-        aa_frac_aromatic=sum(percent[a] for a in aromatic_aa) / 100,
-        aa_frac_hydrophobic=sum(percent[a] for a in hydrophobic_aa) / 100,
+        reduced_extinction_coefficient=int(analysis.molar_extinction_coefficient()[0]),
+        charged_fraction=sum(percent[a] for a in charged_aa) / 100,
+        aromatic_fraction=sum(percent[a] for a in aromatic_aa) / 100,
+        hydrophobic_fraction=sum(percent[a] for a in hydrophobic_aa) / 100,
         **calculate_liabilities(seq),
         cysteine_count=counts["C"],
     )
@@ -167,21 +167,21 @@ def aggregate_sequence_properties(
 
     return ProteinProperties(
         molecular_weight=sum(s.molecular_weight for s in sequence_properties),
-        molecular_weight_monoisotopic=sum(s.molecular_weight_monoisotopic for s in sequence_properties),
+        monoisotopic_mass=sum(s.monoisotopic_mass for s in sequence_properties),
         isoelectric_point=ProteinAnalysis("".join(sequences)).isoelectric_point(),
-        net_charge_ph7_4=sum(s.net_charge_ph7_4 for s in sequence_properties),
-        kyte_doolittle_avg_hydropathy=wmean("kyte_doolittle_avg_hydropathy"),
+        net_charge=sum(s.net_charge for s in sequence_properties),
+        gravy=wmean("gravy"),
         instability_index=wmean("instability_index"),
         aliphatic_index=wmean("aliphatic_index"),
         boman_index=wmean("boman_index"),
-        extinction_coeff_reduced=sum(s.extinction_coeff_reduced for s in sequence_properties),
-        aa_frac_charged=wmean("aa_frac_charged"),
-        aa_frac_aromatic=wmean("aa_frac_aromatic"),
-        aa_frac_hydrophobic=wmean("aa_frac_hydrophobic"),
+        reduced_extinction_coefficient=sum(s.reduced_extinction_coefficient for s in sequence_properties),
+        charged_fraction=wmean("charged_fraction"),
+        aromatic_fraction=wmean("aromatic_fraction"),
+        hydrophobic_fraction=wmean("hydrophobic_fraction"),
         deamidation_sites=sum(s.deamidation_sites for s in sequence_properties),
         isomerization_sites=sum(s.isomerization_sites for s in sequence_properties),
-        oxidation_met_sites=sum(s.oxidation_met_sites for s in sequence_properties),
-        oxidation_trp_sites=sum(s.oxidation_trp_sites for s in sequence_properties),
+        methionine_oxidation_sites=sum(s.methionine_oxidation_sites for s in sequence_properties),
+        tryptophan_oxidation_sites=sum(s.tryptophan_oxidation_sites for s in sequence_properties),
         nglyc_sequons=sum(s.nglyc_sequons for s in sequence_properties),
         protease_sites=sum(s.protease_sites for s in sequence_properties),
         cysteine_count=sum(s.cysteine_count for s in sequence_properties),
